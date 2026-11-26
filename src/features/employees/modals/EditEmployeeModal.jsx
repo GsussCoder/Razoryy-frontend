@@ -21,7 +21,7 @@ function getRoleDisplayLabel(role) {
   if (normalized === "employee") return "empleado";
   if (normalized === "cashier") return "cajero";
   if (normalized === "admin" || normalized === "administrator") {
-    return "administrador o admin";
+    return "administrador";
   }
   return role || "";
 }
