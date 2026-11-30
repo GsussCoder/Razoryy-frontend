@@ -31,7 +31,7 @@ export function useServices() {
 
   const createService = async (serviceData) => {
     try {
-      await barberServicesApi.create(serviceData);
+      await servicesApi.create(serviceData);
       showSuccess("Servicio creado exitosamente");
       await refetch();
     } catch (err) {
@@ -42,7 +42,7 @@ export function useServices() {
 
   const updateService = async (id, serviceData) => {
     try {
-      await barberServicesApi.update(id, serviceData);
+      await servicesApi.update(id, serviceData);
       showSuccess("Servicio actualizado exitosamente");
       await refetch();
     } catch (err) {
@@ -53,7 +53,7 @@ export function useServices() {
 
   const deleteService = async (id) => {
     try {
-      await barberServicesApi.delete(id);
+      await servicesApi.delete(id);
       showSuccess("Servicio eliminado exitosamente");
       await refetch();
     } catch (err) {

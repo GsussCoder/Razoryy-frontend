@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Loader2, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  Building2,
+  Clock3,
+  Loader2,
+  Scissors,
+} from "lucide-react";
+import { useBranding } from "../../../contexts/BrandingContext";
 import { useServices } from "../hooks/useServices";
 import { useBranches } from "../../branches/hooks/useBranches";
 import Modal from "../../../components/ui/Modal";
 
 const INITIAL_FORM = {
   nameService: "",
+  branchId: "",
   description: "",
   price: "",
   duration: 30,
@@ -17,13 +25,16 @@ export default function ServiceFormModal({
   onSuccess,
   serviceToEdit,
 }) {
+  const { branding } = useBranding();
+  const primaryColor = branding?.primaryColor || "#4f46e5";
+
   const { createService, updateService } = useServices();
 
   const {
-    branches,
+    branches = [],
     isLoading: loadingBranches,
     error: branchesError,
-    refetch,
+    refetch: refetchBranches,
   } = useBranches();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -41,6 +52,9 @@ export default function ServiceFormModal({
     if (serviceToEdit) {
       setFormData({
         nameService: serviceToEdit.nameService || "",
+        branchId: String(
+          serviceToEdit.branchId ?? serviceToEdit.branch?.id ?? "",
+        ),
         description: serviceToEdit.description || "",
         price: serviceToEdit.price ?? "",
         duration: serviceToEdit.duration ?? 30,
@@ -52,27 +66,22 @@ export default function ServiceFormModal({
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleClose = () => {
     if (isSubmitting) return;
-
     setFormData(INITIAL_FORM);
     onClose();
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!formData.branchId) return;
 
     const payload = {
       nameService: formData.nameService.trim(),
+      branchId: Number(formData.branchId) || formData.branchId,
       description: formData.description.trim(),
       price: Number(formData.price),
       duration: Number(formData.duration),
@@ -98,10 +107,9 @@ export default function ServiceFormModal({
   };
 
   const inputClass =
-    "w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50";
+    "w-full min-w-0 rounded-xl border border-white/10 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 transition focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50";
 
-  const labelClass = "mb-1.5 block text-sm font-medium text-slate-300";
-
+  const labelClass = "mb-1.5 block text-xs font-medium text-slate-300";
   const hasBranches = activeBranches.length > 0;
 
   return (
@@ -117,34 +125,95 @@ export default function ServiceFormModal({
           <label htmlFor="service-name" className={labelClass}>
             Nombre del servicio
           </label>
-
-          <input
-            id="service-name"
-            type="text"
-            name="nameService"
-            value={formData.nameService}
-            onChange={handleChange}
-            placeholder="Corte clásico"
-            className={inputClass}
-            required
-            disabled={isSubmitting}
-          />
+          <div className="relative">
+            <Scissors className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input
+              id="service-name"
+              type="text"
+              name="nameService"
+              value={formData.nameService}
+              onChange={handleChange}
+              placeholder="Corte clásico"
+              className={`${inputClass} pl-10`}
+              required
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
 
-        
+        {/* Sucursal */}
+        <div>
+          <label htmlFor="branchId" className={labelClass}>
+            Sucursal
+          </label>
+
+          {branchesError ? (
+            <div className="flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+              <span className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                Error al cargar sucursales
+              </span>
+              <button
+                type="button"
+                onClick={refetchBranches}
+                className="cursor-pointer font-semibold underline hover:text-rose-200"
+              >
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="relative">
+                <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <select
+                  id="branchId"
+                  name="branchId"
+                  value={formData.branchId}
+                  onChange={handleChange}
+                  required
+                  disabled={isSubmitting || loadingBranches || !hasBranches}
+                  className={`${inputClass} pl-10`}
+                >
+                  <option value="" className="bg-slate-900 text-slate-400">
+                    {loadingBranches
+                      ? "Cargando sucursales..."
+                      : hasBranches
+                        ? "Selecciona una sucursal"
+                        : "No hay sucursales activas"}
+                  </option>
+                  {activeBranches.map((branch) => (
+                    <option
+                      key={branch.id}
+                      value={branch.id}
+                      className="bg-slate-900 text-white"
+                    >
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {!loadingBranches && !hasBranches && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-400">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  Debes tener al menos una sucursal activa para crear servicios.
+                </p>
+              )}
+            </>
+          )}
+        </div>
 
         {/* Descripción */}
         <div>
           <label htmlFor="service-description" className={labelClass}>
-            Descripción
+            Descripción <span className="text-slate-500">(opcional)</span>
           </label>
-
           <textarea
             id="service-description"
             name="description"
             value={formData.description}
             onChange={handleChange}
-            placeholder="Describe brevemente el servicio..."
+            placeholder="Describe brevemente qué incluye el servicio..."
             rows={3}
             className={`${inputClass} resize-y`}
             disabled={isSubmitting}
@@ -155,14 +224,12 @@ export default function ServiceFormModal({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="service-price" className={labelClass}>
-              Precio del servicio
+              Precio (COP)
             </label>
-
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
                 $
               </span>
-
               <input
                 id="service-price"
                 type="number"
@@ -170,9 +237,9 @@ export default function ServiceFormModal({
                 value={formData.price}
                 onChange={handleChange}
                 min="0"
-                step="0.01"
+                step="100"
                 placeholder="15000"
-                className={`${inputClass} pl-7`}
+                className={`${inputClass} pl-8 tabular-nums`}
                 required
                 disabled={isSubmitting}
               />
@@ -183,42 +250,53 @@ export default function ServiceFormModal({
             <label htmlFor="service-duration" className={labelClass}>
               Duración (minutos)
             </label>
-
-            <input
-              id="service-duration"
-              type="number"
-              name="duration"
-              value={formData.duration}
-              onChange={handleChange}
-              min="2"
-              max="180"
-              step="1"
-              className={inputClass}
-              required
-              disabled={isSubmitting}
-            />
+            <div className="relative">
+              <Clock3 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input
+                id="service-duration"
+                type="number"
+                name="duration"
+                value={formData.duration}
+                onChange={handleChange}
+                min="2"
+                max="180"
+                step="1"
+                className={`${inputClass} pl-10 tabular-nums`}
+                required
+                disabled={isSubmitting}
+              />
+            </div>
           </div>
         </div>
 
         {/* Acciones */}
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-700/70 pt-4 sm:flex-row sm:justify-end sm:gap-3">
+        <div className="flex flex-col-reverse gap-2 border-t border-white/10 pt-4 sm:flex-row sm:justify-end sm:gap-2.5">
           <button
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-600 disabled:opacity-50 sm:w-auto"
+            className="w-full cursor-pointer rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Cancelar
           </button>
 
           <button
             type="submit"
-            disabled={isSubmitting || loadingBranches || !hasBranches}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            disabled={
+              isSubmitting ||
+              loadingBranches ||
+              !hasBranches ||
+              !formData.branchId
+            }
+            style={{
+              backgroundColor: primaryColor,
+              boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
+            }}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {isSubmitting ? (
               <>
-                <Loader2 size={16} className="animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Guardando...
               </>
             ) : serviceToEdit ? (
