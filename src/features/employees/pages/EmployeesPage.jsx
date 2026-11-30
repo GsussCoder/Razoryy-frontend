@@ -3,12 +3,16 @@ import {
   AlertCircle,
   Plus,
   Users,
+  UserCheck,
+  UserX,
   Building2,
   RefreshCw,
   Pencil,
+  Loader2,
 } from "lucide-react";
 import { FEATURES } from "../../../config/permissions";
 import { usePermissions } from "../../../hooks/usePermissions";
+import { useBranding } from "../../../contexts/BrandingContext";
 import { useEmployees } from "../hooks/useEmployees";
 import { AuthContext } from "../../../contexts/AuthContext";
 import { EmployeeFormModal } from "../modals/EmployeeFormModal";
@@ -20,27 +24,52 @@ import DataTable from "../../../components/ui/DataTable";
 import SummaryCard from "../../../components/ui/SummaryCard";
 import { useBranches } from "../../branches/hooks/useBranches";
 
+const ROLE_LABELS = {
+  EMPLOYEE: "Empleado",
+  ADMIN: "Administrador",
+  OWNER: "Propietario",
+};
+
+const formatRole = (role) => {
+  if (!role) return "—";
+  return ROLE_LABELS[role] || role.charAt(0) + role.slice(1).toLowerCase();
+};
+
 export default function EmployeesPage() {
   const { can } = usePermissions();
+  const { branding } = useBranding();
   const { user } = useContext(AuthContext);
-  const { refetch, changeState, data, isLoading, error, togglingId } = useEmployees();
-  const { branches } = useBranches();
-
-  console.log(data)
+  const {
+    refetch,
+    changeState,
+    data = [],
+    isLoading,
+    error,
+    togglingId,
+  } = useEmployees();
+  const { branches = [] } = useBranches();
 
   const [showFormModal, setShowFormModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
 
-  const handleEdit = (employee) => {
-    setSelectedEmployee(employee);
-    setShowEditModal(true);
-  };
   const isMobile = useBreakpoint();
+  const canManage = can(FEATURES.MANAGE_EMPLOYEES);
+  const primaryColor = branding?.primaryColor || "#4f46e5";
 
   usePageTour("employees", () =>
     createEmployeesTour({ role: user?.role, isMobile }),
   );
+
+  const handleEdit = (employee) => {
+    setSelectedEmployee(employee);
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setSelectedEmployee(null);
+  };
 
   const activeCount = data.filter((employee) => employee.isActive).length;
   const inactiveCount = data.length - activeCount;
@@ -49,39 +78,57 @@ export default function EmployeesPage() {
     {
       header: "Empleado",
       accessor: "name",
-      render: (value, row) => (
-        <div className="flex min-w-37.5 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-sm font-semibold text-indigo-300">
-            {value?.charAt(0)?.toUpperCase() || "?"}
-          </div>
+      render: (value, row) => {
+        const fullName = `${row.name || ""} ${row.lastname || ""}`.trim();
+        const initial = (value || row.lastname || "?").charAt(0).toUpperCase();
 
-          <div className="min-w-0">
-            <p className="truncate font-medium text-white">
-              {`${row.name || ""} ${row.lastname || ""}`.trim()}
-            </p>
-            <p className="max-w-45 truncate text-xs text-slate-500">
-              {row.email}
-            </p>
+        return (
+          <div className="flex min-w-44 items-center gap-3">
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-bold"
+              style={{
+                color: primaryColor,
+                backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
+                borderColor: `color-mix(in srgb, ${primaryColor} 25%, transparent)`,
+              }}
+            >
+              {initial}
+            </div>
+
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-white">
+                {fullName || "Sin nombre"}
+              </p>
+              <p className="max-w-48 truncate text-xs text-slate-400">
+                {row.email}
+              </p>
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
-      header: "Número",
+      header: "Teléfono",
       accessor: "phoneNumber",
-      render: (value) => (
-        <span className="whitespace-nowrap text-slate-300">
-          {value || "No registrado"}
-        </span>
-      ),
+      render: (value) =>
+        value ? (
+          <span className="whitespace-nowrap tabular-nums text-slate-300">
+            {value}
+          </span>
+        ) : (
+          <span className="text-xs text-slate-500">No registrado</span>
+        ),
     },
     {
       header: "Sucursal",
       accessor: "branch",
       render: (branch) =>
         branch ? (
-          <span className="inline-flex max-w-45 items-center gap-1.5 rounded-lg border border-indigo-400/20 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-300">
-            <Building2 size={13} className="shrink-0" />
+          <span className="inline-flex max-w-44 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-slate-200">
+            <Building2
+              className="h-3 w-3 shrink-0"
+              style={{ color: primaryColor }}
+            />
             <span className="truncate">{branch.name}</span>
           </span>
         ) : (
@@ -92,20 +139,16 @@ export default function EmployeesPage() {
       header: "Cargo",
       accessor: "role",
       render: (value) => (
-        <span className="text-sm text-slate-300">
-          {value === "EMPLOYEE"
-            ? "Empleado"
-            : value
-              ? value.charAt(0) + value.slice(1).toLowerCase()
-              : "—"}
-        </span>
+        <span className="text-sm text-slate-300">{formatRole(value)}</span>
       ),
     },
     {
       header: "Comisión",
       accessor: "payoutRate",
       render: (value) => (
-        <span className="font-medium text-slate-300">{value ?? 0}%</span>
+        <span className="font-bold tabular-nums text-cyan-400">
+          {value ?? 0}%
+        </span>
       ),
     },
     {
@@ -113,28 +156,40 @@ export default function EmployeesPage() {
       accessor: "isActive",
       render: (value, row) => {
         const isCurrentUser = row.id === user?.id;
+        const isToggling = togglingId === row.id;
 
         return (
           <button
             type="button"
-            disabled={isCurrentUser || togglingId === row.id}
+            disabled={isCurrentUser || isToggling}
             onClick={() => changeState(row.id)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition ${
-              value
-                ? "bg-emerald-500/10 text-emerald-400"
-                : "bg-rose-500/10 text-rose-400"
-            } ${
+            title={
               isCurrentUser
+                ? "No puedes desactivar tu propio usuario"
+                : value
+                  ? "Clic para desactivar"
+                  : "Clic para activar"
+            }
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
+              value
+                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+            } ${
+              isCurrentUser || isToggling
                 ? "cursor-not-allowed opacity-50"
-                : "cursor-pointer hover:opacity-75"
+                : "cursor-pointer hover:brightness-115"
             }`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                value ? "bg-emerald-400" : "bg-rose-400"
-              }`}
-            />
-            {togglingId === row.id ? "..." : value ? "Activo" : "Inactivo"}
+            {isToggling ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  value ? "bg-emerald-400" : "bg-rose-400"
+                }`}
+              />
+            )}
+            {isToggling ? "Actualizando..." : value ? "Activo" : "Inactivo"}
           </button>
         );
       },
@@ -146,9 +201,10 @@ export default function EmployeesPage() {
         <button
           type="button"
           onClick={() => handleEdit(row)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-indigo-500 hover:bg-indigo-500/10 hover:text-indigo-300"
+          title="Editar empleado"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/10 hover:bg-white/10 hover:text-white"
         >
-          <Pencil size={14} />
+          <Pencil className="h-3.5 w-3.5" />
           Editar
         </button>
       ),
@@ -158,89 +214,104 @@ export default function EmployeesPage() {
   return (
     <div id="panel-employees" className="space-y-6">
       {/* Encabezado */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-            <Users size={15} />
-            Administración del negocio
-          </div>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
+            style={{
+              color: primaryColor,
+              backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
+              borderColor: `color-mix(in srgb, ${primaryColor} 28%, transparent)`,
+            }}
+          >
+            Equipo
+          </span>
 
-          <h2 className="text-2xl font-bold tracking-tight text-white">
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
             Empleados
           </h2>
-
           <p className="mt-1 text-sm text-slate-400">
-            Gestiona tu equipo y las sucursales a las que pertenece.
+            Gestiona tu equipo, comisiones y las sucursales a las que pertenece.
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={refetch}
             disabled={isLoading}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <RefreshCw size={15} className={isLoading ? "animate-spin" : ""} />
-            Actualizar
+            <RefreshCw
+              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+            />
+            <span className="hidden sm:inline">Actualizar</span>
           </button>
 
-          {can(FEATURES.MANAGE_EMPLOYEES) && (
+          {canManage && (
             <button
               id="new-employee-button"
               type="button"
               onClick={() => setShowFormModal(true)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+              style={{
+                backgroundColor: primaryColor,
+                boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
+              }}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 sm:flex-initial"
             >
-              <Plus size={17} />
+              <Plus className="h-4 w-4" />
               Nuevo empleado
             </button>
           )}
         </div>
       </div>
 
-      {/* Resumen */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* Tarjetas Bento KPI */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Users}
           label="Total empleados"
           value={data.length}
-          color="indigo"
+          subtitle="Miembros registrados"
+          accentColor={primaryColor}
         />
 
         <SummaryCard
-          icon={Users}
+          icon={UserCheck}
           label="Activos"
           value={activeCount}
+          subtitle="Con acceso habilitado"
           color="emerald"
         />
 
         <SummaryCard
-          icon={Users}
+          icon={UserX}
           label="Inactivos"
           value={inactiveCount}
+          subtitle="Temporalmente desactivados"
           color="rose"
         />
       </div>
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/5 p-4">
-          <AlertCircle size={19} className="mt-0.5 shrink-0 text-rose-400" />
-
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-rose-300">
-              No se pudieron cargar los empleados
-            </p>
-            <p className="mt-1 wrap-break-word text-xs text-rose-300/70">
-              {error}
-            </p>
+        <div className="flex flex-col gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur-xl sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-rose-300">
+                No se pudieron cargar los empleados
+              </p>
+              <p className="mt-0.5 wrap-break-word text-xs text-rose-300/80">
+                {error}
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={refetch}
-            className="shrink-0 text-xs font-medium text-rose-300 hover:text-rose-200"
+            className="shrink-0 cursor-pointer self-start rounded-xl border border-rose-500/25 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/25 sm:self-center"
           >
             Reintentar
           </button>
@@ -248,30 +319,28 @@ export default function EmployeesPage() {
       )}
 
       {/* Tabla */}
-      <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-800/50">
-        <div className="border-b border-slate-700/80 px-4 py-4 sm:px-5">
-          <h3 className="font-semibold text-white">Equipo de trabajo</h3>
-          <p className="mt-1 text-xs text-slate-400">
-            Consulta los datos, comisiones y sucursales de tu equipo.
-          </p>
-        </div>
-
-        <div className="p-2 sm:p-4">
-          <DataTable
-            data={data}
-            columns={columns}
-            itemsPerPage={6}
-            searchable={true}
-            searchPlaceholder="Buscar empleado..."
-            searchFields={["name", "lastname", "email", "phoneNumber", "role"]}
-            emptyMessage={
-              isLoading
-                ? "Cargando empleados..."
-                : "No hay empleados registrados"
-            }
-          />
-        </div>
-      </div>
+      <DataTable
+        id="employees-data-table"
+        data={data}
+        columns={columns}
+        itemsPerPage={6}
+        isLoading={isLoading}
+        searchable={true}
+        searchPlaceholder="Buscar por nombre, correo, sucursal o cargo..."
+        searchFields={[
+          "name",
+          "lastname",
+          "email",
+          "phoneNumber",
+          "role",
+          "branch.name",
+        ]}
+        emptyMessage={
+          isLoading
+            ? "Cargando empleados..."
+            : "No hay empleados registrados"
+        }
+      />
 
       <EmployeeFormModal
         isOpen={showFormModal}
@@ -283,7 +352,7 @@ export default function EmployeesPage() {
         isOpen={showEditModal}
         employee={selectedEmployee}
         branches={branches}
-        onClose={() => setShowEditModal(false)}
+        onClose={handleCloseEditModal}
         onSuccess={refetch}
       />
     </div>

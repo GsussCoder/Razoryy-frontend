@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
-import { Loader2, Pencil } from "lucide-react";
+import {
+  AlertCircle,
+  Building2,
+  ChevronDown,
+  Loader2,
+  Pencil,
+  Percent,
+} from "lucide-react";
 import Modal from "../../../components/ui/Modal";
+import { useBranding } from "../../../contexts/BrandingContext";
 import { useEmployees } from "../hooks/useEmployees";
 
 const INITIAL_FORM = {
@@ -18,13 +26,18 @@ const EDITABLE_ROLES = [
 
 function getRoleDisplayLabel(role) {
   const normalized = String(role || "").toLowerCase();
-  if (normalized === "employee") return "empleado";
-  if (normalized === "cashier") return "cajero";
+  if (normalized === "employee") return "Empleado";
+  if (normalized === "cashier") return "Cajero";
   if (normalized === "admin" || normalized === "administrator") {
-    return "administrador";
+    return "Administrador";
   }
   return role || "";
 }
+
+const inputClass =
+  "w-full min-w-0 rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-white/30 focus:bg-slate-950/80 focus:ring-2 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50";
+
+const labelClass = "mb-1.5 block text-xs font-medium text-slate-300";
 
 export function EditEmployeeModal({
   isOpen,
@@ -34,10 +47,14 @@ export function EditEmployeeModal({
   onSave, // Opcional: async (payload) => ...
   onSuccess,
 }) {
+  const { branding } = useBranding();
+  const { editEmployee } = useEmployees();
+
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const { editEmployee } = useEmployees();
+
+  const primaryColor = branding?.primaryColor || "#4f46e5";
 
   useEffect(() => {
     if (isOpen && employee) {
@@ -69,6 +86,17 @@ export function EditEmployeeModal({
     }));
   };
 
+  const resetAndClose = () => {
+    setFormData(INITIAL_FORM);
+    setError(null);
+    onClose?.();
+  };
+
+  const handleClose = () => {
+    if (isSubmitting) return;
+    resetAndClose();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!employee?.id || isSubmitting) return;
@@ -76,8 +104,8 @@ export function EditEmployeeModal({
     const rawRate = String(formData.payoutRate ?? "").trim();
     const numericRate = rawRate === "" ? 0 : Number(rawRate);
 
-    if (Number.isNaN(numericRate) || numericRate < 0) {
-      setError("La comisión debe ser un número mayor o igual a 0.");
+    if (Number.isNaN(numericRate) || numericRate < 0 || numericRate > 100) {
+      setError("La comisión debe ser un porcentaje entre 0 y 100.");
       return;
     }
 
@@ -101,7 +129,7 @@ export function EditEmployeeModal({
       }
 
       onSuccess?.(payload);
-      handleClose();
+      resetAndClose();
     } catch (err) {
       console.error("Error al actualizar el empleado:", err);
       setError(
@@ -114,13 +142,12 @@ export function EditEmployeeModal({
     }
   };
 
-  const handleClose = () => {
-    if (isSubmitting) return;
-    setFormData(INITIAL_FORM);
-    setError(null);
-    onClose();
-  };
-
+  const fullName = employee
+    ? `${employee.name || ""} ${employee.lastname || ""}`.trim()
+    : "Empleado";
+  const initial = (employee?.name || employee?.lastname || "?")
+    .charAt(0)
+    .toUpperCase();
   const roleBadgeText = getRoleDisplayLabel(employee?.role || formData.role);
 
   return (
@@ -128,163 +155,176 @@ export function EditEmployeeModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Editar empleado"
+      subtitle="Actualiza los datos básicos, cargo, comisión y sucursal."
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Información del empleado */}
-        <div className="rounded-xl border border-slate-700/80 bg-slate-900/50 p-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-300">
-                <Pencil size={18} />
-              </div>
-
-              <div className="min-w-0">
-                <p className="truncate font-medium text-white">
-                  {employee
-                    ? `${employee.name} ${employee.lastname || ""}`.trim()
-                    : "Empleado"}
-                </p>
-                <p className="truncate text-xs text-slate-400">
-                  {employee?.email ||
-                    "Actualiza datos básicos, rol, comisión y sucursal."}
-                </p>
-              </div>
+        {/* Resumen del empleado */}
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-bold"
+              style={{
+                color: primaryColor,
+                backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
+                borderColor: `color-mix(in srgb, ${primaryColor} 25%, transparent)`,
+              }}
+            >
+              {initial}
             </div>
 
-            {roleBadgeText && (
-              <span className="shrink-0 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-300">
-                {roleBadgeText}
-              </span>
-            )}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white">
+                {fullName || "Empleado"}
+              </p>
+              <p className="truncate text-xs text-slate-400">
+                {employee?.email || "Sin correo registrado"}
+              </p>
+            </div>
           </div>
+
+          {roleBadgeText && (
+            <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-slate-300">
+              {roleBadgeText}
+            </span>
+          )}
         </div>
 
+        {/* Error */}
         {error && (
-          <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-            {error}
+          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <p className="min-w-0 flex-1 wrap-break-word">{error}</p>
           </div>
         )}
 
         {/* Nombre y apellido */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
-            <label
-              htmlFor="name"
-              className="mb-1 block text-xs font-medium text-slate-200"
-            >
+            <label htmlFor="edit-employee-name" className={labelClass}>
               Nombre
             </label>
             <input
-              id="name"
+              id="edit-employee-name"
               name="name"
               type="text"
               required
+              placeholder="Ej. Juan"
               value={formData.name}
               onChange={handleChange}
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="lastname"
-              className="mb-1 block text-xs font-medium text-slate-200"
-            >
+            <label htmlFor="edit-employee-lastname" className={labelClass}>
               Apellido
             </label>
             <input
-              id="lastname"
+              id="edit-employee-lastname"
               name="lastname"
               type="text"
+              placeholder="Ej. Pérez"
               value={formData.lastname}
               onChange={handleChange}
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+              className={inputClass}
             />
           </div>
         </div>
 
-        {/* Rol y comisión */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* Cargo y comisión */}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
-            <label
-              htmlFor="role"
-              className="mb-1 block text-xs font-medium text-slate-200"
-            >
-              Rol
+            <label htmlFor="edit-employee-role" className={labelClass}>
+              Cargo
             </label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              disabled={isSubmitting}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none disabled:opacity-50"
-            >
-              {EDITABLE_ROLES.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="edit-employee-role"
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                className={`${inputClass} appearance-none pr-9`}
+              >
+                {EDITABLE_ROLES.map((item) => (
+                  <option
+                    key={item.value}
+                    value={item.value}
+                    className="bg-slate-900 text-white"
+                  >
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            </div>
           </div>
 
           <div>
-            <label
-              htmlFor="payoutRate"
-              className="mb-1 block text-xs font-medium text-slate-200"
-            >
+            <label htmlFor="edit-employee-payout" className={labelClass}>
               Comisión
             </label>
-            <input
-              id="payoutRate"
-              name="payoutRate"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0.00"
-              value={formData.payoutRate}
-              onChange={handleChange}
-              disabled={isSubmitting}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none disabled:opacity-50"
-            />
+            <div className="relative">
+              <input
+                id="edit-employee-payout"
+                name="payoutRate"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                placeholder="0.00"
+                value={formData.payoutRate}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                className={`${inputClass} pr-9 tabular-nums`}
+              />
+              <Percent className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            </div>
           </div>
         </div>
 
         {/* Sucursal */}
         <div>
-          <label
-            htmlFor="branchId"
-            className="mb-1 block text-xs font-medium text-slate-200"
-          >
+          <label htmlFor="edit-employee-branch" className={labelClass}>
             Sucursal
           </label>
-          <select
-            id="branchId"
-            name="branchId"
-            value={formData.branchId}
-            onChange={handleChange}
-            disabled={isSubmitting}
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none disabled:opacity-50"
-          >
-            <option value="">Sin sucursal asignada</option>
-            {branches.map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
+          <div className="relative">
+            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <select
+              id="edit-employee-branch"
+              name="branchId"
+              value={formData.branchId}
+              onChange={handleChange}
+              disabled={isSubmitting}
+              className={`${inputClass} appearance-none pl-10 pr-9`}
+            >
+              <option value="" className="bg-slate-900 text-white">
+                Sin sucursal asignada
               </option>
-            ))}
-          </select>
+              {branches.map((branch) => (
+                <option
+                  key={branch.id}
+                  value={branch.id}
+                  className="bg-slate-900 text-white"
+                >
+                  {branch.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          </div>
         </div>
 
         {/* Acciones */}
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-700/70 pt-4 sm:flex-row sm:justify-end sm:gap-3">
+        <div className="flex flex-col-reverse gap-2.5 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-600 disabled:opacity-50 sm:w-auto"
+            className="w-full cursor-pointer rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Cancelar
           </button>
@@ -292,16 +332,20 @@ export function EditEmployeeModal({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50 sm:w-auto"
+            style={{
+              backgroundColor: primaryColor,
+              boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
+            }}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {isSubmitting ? (
               <>
-                <Loader2 size={15} className="animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <Pencil size={15} />
+                <Pencil className="h-4 w-4" />
                 Guardar cambios
               </>
             )}

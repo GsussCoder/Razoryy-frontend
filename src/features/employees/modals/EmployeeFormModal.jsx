@@ -1,7 +1,17 @@
 import { useMemo, useState } from "react";
-import { Loader2, Building2, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  Building2,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Loader2,
+  Percent,
+  UserPlus,
+} from "lucide-react";
 import { useRegisterEmployee } from "../hooks/useRegisterEmployee";
 import { useBranches } from "../../branches/hooks/useBranches";
+import { useBranding } from "../../../contexts/BrandingContext";
 import Modal from "../../../components/ui/Modal";
 
 const INITIAL_FORM = {
@@ -13,10 +23,26 @@ const INITIAL_FORM = {
   branchId: "",
 };
 
+const inputClass =
+  "w-full min-w-0 rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-white/30 focus:bg-slate-950/80 focus:ring-2 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50";
+
+const labelClass = "mb-1.5 block text-xs font-medium text-slate-300";
+
 export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
+  const { branding } = useBranding();
   const { register, registering } = useRegisterEmployee();
-  const { branches, isLoading: loadingBranches, error: branchesError, refetch } = useBranches();
+  const {
+    branches = [],
+    isLoading: loadingBranches,
+    error: branchesError,
+    refetch,
+  } = useBranches();
+
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const [submitError, setSubmitError] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const primaryColor = branding?.primaryColor || "#4f46e5";
 
   const activeBranches = useMemo(
     () =>
@@ -24,9 +50,10 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
     [branches],
   );
 
+  const hasAvailableBranches = activeBranches.length > 0;
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -35,12 +62,21 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
 
   const resetForm = () => {
     setFormData(INITIAL_FORM);
+    setSubmitError(null);
+    setShowPassword(false);
+  };
+
+  const handleClose = () => {
+    if (registering) return;
+    resetForm();
+    onClose?.();
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.branchId || registering) return;
 
-    if (!formData.branchId) return;
+    setSubmitError(null);
 
     try {
       const [firstName, ...lastNameParts] = formData.name.trim().split(/\s+/);
@@ -48,8 +84,8 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
       await register({
         name: firstName,
         lastname: lastNameParts.join(" ") || firstName,
-        number: formData.number,
-        email: formData.email,
+        number: formData.number.trim(),
+        email: formData.email.trim(),
         password: formData.password,
         payoutRate: Number(formData.payoutRate),
         branchId: formData.branchId,
@@ -57,38 +93,39 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
 
       resetForm();
       onSuccess?.();
-      onClose();
+      onClose?.();
     } catch (err) {
       console.error("Error al registrar el empleado:", err);
+      setSubmitError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "No se pudo registrar el empleado. Intenta de nuevo.",
+      );
     }
   };
-
-  const handleClose = () => {
-    if (registering) return;
-
-    resetForm();
-    onClose();
-  };
-
-  const inputClass =
-    "w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50";
-
-  const labelClass = "mb-1.5 block text-sm font-medium text-slate-300";
-
-  const hasAvailableBranches = activeBranches.length > 0;
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Nuevo barbero"
-      size="md">
+      title="Nuevo empleado"
+      subtitle="Registra un integrante del equipo y asígnalo a una sucursal activa."
+      size="md"
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Error de envío */}
+        {submitError && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <p className="min-w-0 flex-1 wrap-break-word">{submitError}</p>
+          </div>
+        )}
+
+        {/* Nombre completo */}
         <div>
           <label htmlFor="employee-name" className={labelClass}>
             Nombre completo
           </label>
-
           <input
             id="employee-name"
             type="text"
@@ -109,57 +146,58 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
           </label>
 
           <div className="relative">
-            <Building2
-              size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-
+            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <select
               id="employee-branch"
               name="branchId"
               value={formData.branchId}
               onChange={handleChange}
-              className={`${inputClass} appearance-none pl-10`}
+              className={`${inputClass} appearance-none pl-10 pr-9`}
               required
               disabled={registering || loadingBranches || !hasAvailableBranches}
             >
-              <option value="">
+              <option value="" className="bg-slate-900 text-white">
                 {loadingBranches
                   ? "Cargando sucursales..."
                   : "Selecciona una sucursal"}
               </option>
 
               {activeBranches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
+                <option
+                  key={branch.id}
+                  value={branch.id}
+                  className="bg-slate-900 text-white"
+                >
                   {branch.name}
                 </option>
               ))}
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           </div>
 
           {branchesError ? (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="flex items-center gap-1.5 text-rose-400">
-                <AlertCircle size={14} />
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs">
+              <span className="flex items-center gap-1.5 text-rose-300">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
                 No se pudieron cargar las sucursales.
               </span>
 
               <button
                 type="button"
                 onClick={refetch}
-                className="font-medium text-indigo-300 hover:text-indigo-200"
+                className="cursor-pointer font-semibold text-rose-200 underline-offset-2 hover:underline"
               >
                 Reintentar
               </button>
             </div>
           ) : !loadingBranches && !hasAvailableBranches ? (
-            <p className="mt-2 text-xs text-amber-400">
+            <p className="mt-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
               No hay sucursales activas disponibles. Activa o registra una
-              sucursal antes de crear un barbero.
+              sucursal antes de crear un empleado.
             </p>
           ) : (
-            <p className="mt-1.5 text-xs text-slate-500">
-              Selecciona dónde trabajará este barbero.
+            <p className="mt-1.5 text-xs text-slate-400">
+              Selecciona dónde trabajará este integrante del equipo.
             </p>
           )}
         </div>
@@ -167,9 +205,8 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
         {/* Email */}
         <div>
           <label htmlFor="employee-email" className={labelClass}>
-            Email
+            Correo electrónico
           </label>
-
           <input
             id="employee-email"
             type="email"
@@ -188,36 +225,51 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
           <label htmlFor="employee-password" className={labelClass}>
             Contraseña
           </label>
-
-          <input
-            id="employee-password"
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            className={inputClass}
-            placeholder="••••••••"
-            required
-            minLength={6}
-            disabled={registering}
-          />
+          <div className="relative">
+            <input
+              id="employee-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className={`${inputClass} pr-10`}
+              placeholder="Mínimo 6 caracteres"
+              required
+              minLength={6}
+              disabled={registering}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              disabled={registering}
+              aria-label={
+                showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+              }
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Número y comisión */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Teléfono y comisión */}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label htmlFor="employee-number" className={labelClass}>
-              Número
+              Teléfono
             </label>
-
             <input
               id="employee-number"
-              type="text"
+              type="tel"
               name="number"
               value={formData.number}
               onChange={handleChange}
-              className={inputClass}
-              placeholder="123 456 7890"
+              className={`${inputClass} tabular-nums`}
+              placeholder="300 123 4567"
               required
               disabled={registering}
             />
@@ -225,31 +277,33 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
 
           <div>
             <label htmlFor="employee-payout" className={labelClass}>
-              Comisión (%)
+              Comisión
             </label>
-
-            <input
-              id="employee-payout"
-              type="number"
-              name="payoutRate"
-              value={formData.payoutRate}
-              onChange={handleChange}
-              className={inputClass}
-              min="0"
-              max="100"
-              required
-              disabled={registering}
-            />
+            <div className="relative">
+              <input
+                id="employee-payout"
+                type="number"
+                name="payoutRate"
+                value={formData.payoutRate}
+                onChange={handleChange}
+                className={`${inputClass} pr-9 tabular-nums`}
+                min="0"
+                max="100"
+                required
+                disabled={registering}
+              />
+              <Percent className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            </div>
           </div>
         </div>
 
         {/* Acciones */}
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-700/70 pt-4 sm:flex-row sm:justify-end sm:gap-3">
+        <div className="flex flex-col-reverse gap-2.5 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={handleClose}
             disabled={registering}
-            className="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-600 disabled:opacity-50 sm:w-auto"
+            className="w-full cursor-pointer rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Cancelar
           </button>
@@ -257,7 +311,11 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
           <button
             type="submit"
             disabled={registering || loadingBranches || !hasAvailableBranches}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            style={{
+              backgroundColor: primaryColor,
+              boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
+            }}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {registering ? (
               <>
@@ -265,7 +323,10 @@ export function EmployeeFormModal({ isOpen, onClose, onSuccess }) {
                 Creando...
               </>
             ) : (
-              "Crear barbero"
+              <>
+                <UserPlus className="h-4 w-4" />
+                Crear empleado
+              </>
             )}
           </button>
         </div>
