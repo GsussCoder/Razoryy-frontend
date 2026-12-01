@@ -4,6 +4,8 @@ const normalizeUser = (user) => ({
   ...user,
   lastname: user.lastname || "",
   payoutRate: Number(user.payoutRate || 0),
+  rol: String(user.role || "").toLowerCase(),
+  user: user.email,
 });
 
 export const usersApi = {

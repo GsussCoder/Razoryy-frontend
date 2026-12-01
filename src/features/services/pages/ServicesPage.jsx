@@ -16,10 +16,10 @@ import { useServices } from "../hooks/useServices";
 import { usePageTour } from "../../../tours/usePageTour";
 import { useBreakpoint } from "../../../tours/useBreakpoint";
 import { createServicesTour } from "../../../tours/steps/servicesTour";
-import DataTable from "../../../components/ui/DataTable";
+import DataTable from "../../../shared/components/ui/DataTable";
 import ServiceFormModal from "../modals/ServiceFormModal";
-import ConfirmDeleteModal from "../../../components/modals/ConfirmDeleteModal";
-import SummaryCard from "../../../components/ui/SummaryCard";
+import ConfirmDeleteModal from "../../../shared/components/modals/ConfirmDeleteModal";
+import SummaryCard from "../../../shared/components/ui/SummaryCard";
 
 const formatPrice = (value) =>
   new Intl.NumberFormat("es-CO", {

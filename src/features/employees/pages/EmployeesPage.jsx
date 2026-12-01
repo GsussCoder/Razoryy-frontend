@@ -20,8 +20,8 @@ import { usePageTour } from "../../../tours/usePageTour";
 import { useBreakpoint } from "../../../tours/useBreakpoint";
 import { createEmployeesTour } from "../../../tours/steps/employeesTour";
 import { EditEmployeeModal } from "../modals/EditEmployeeModal";
-import DataTable from "../../../components/ui/DataTable";
-import SummaryCard from "../../../components/ui/SummaryCard";
+import DataTable from "../../../shared/components/ui/DataTable";
+import SummaryCard from "../../../shared/components/ui/SummaryCard";
 import { useBranches } from "../../branches/hooks/useBranches";
 
 const ROLE_LABELS = {

@@ -9,29 +9,40 @@ import {
   Search,
   Store,
 } from "lucide-react";
+import { useBranding } from "../../../contexts/BrandingContext";
 import { useBranches } from "../hooks/useBranches";
 import BranchCard from "../components/BranchCard";
-import SummaryCard from "../../../components/ui/SummaryCard";
+import SummaryCard from "../../../shared/components/ui/SummaryCard";
 import { BranchCreateModal } from "../modals/BranchCreateModal";
 
-const FILTERS = [
-  { id: "ALL", label: "Todas" },
-  { id: "ACTIVE", label: "Activas" },
-  { id: "INACTIVE", label: "Inactivas" },
-];
-
 export default function BranchesPage() {
-  const { branches, isLoading, isToggling, error, refetch, changeState } = useBranches();
+  const { branding } = useBranding();
+  const {
+    branches = [],
+    isLoading,
+    isToggling,
+    error,
+    refetch,
+    changeState,
+  } = useBranches();
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  const primaryColor = branding?.primaryColor || "#4f46e5";
 
   const activeCount = branches.filter(
     (branch) => branch.isActive ?? branch.active ?? false,
   ).length;
 
   const inactiveCount = branches.length - activeCount;
+
+  const filters = [
+    { id: "ALL", label: "Todas", count: branches.length },
+    { id: "ACTIVE", label: "Activas", count: activeCount },
+    { id: "INACTIVE", label: "Inactivas", count: inactiveCount },
+  ];
 
   const filteredBranches = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("es");
@@ -62,60 +73,78 @@ export default function BranchesPage() {
     await refetch();
   };
 
+  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== "ALL";
+
   return (
-    <section className="space-y-6">
-      {/* Header */}
+    <section id="panel-branches" className="space-y-6">
+      {/* Encabezado */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-300">
-            <Store size={16} />
-            Administración del negocio
-          </div>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
+            style={{
+              color: primaryColor,
+              backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
+              borderColor: `color-mix(in srgb, ${primaryColor} 28%, transparent)`,
+            }}
+          >
+            <Store className="h-3 w-3" />
+            Ubicaciones
+          </span>
 
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
             Sucursales
           </h1>
 
           <p className="mt-1 text-sm text-slate-400">
-            Consulta y visualiza las sucursales asociadas a tu negocio.
+            Administra los locales asociados a tu negocio y su disponibilidad.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={refetch}
             disabled={isLoading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
-            Actualizar
+            <RefreshCw
+              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+            />
+            <span className="hidden sm:inline">Actualizar</span>
           </button>
 
           <button
+            id="new-branch-button"
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+            style={{
+              backgroundColor: primaryColor,
+              boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
+            }}
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 sm:flex-initial"
           >
-            <Plus size={16} />
+            <Plus className="h-4 w-4" />
             Nueva sucursal
           </button>
         </div>
       </header>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* Tarjetas Bento KPI */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Building2}
           label="Total de sucursales"
           value={branches.length}
-          color="indigo"
+          subtitle="Sedes registradas"
+          accentColor={primaryColor}
         />
 
         <SummaryCard
           icon={CheckCircle2}
           label="Sucursales activas"
           value={activeCount}
+          subtitle="Disponibles para operar"
           color="emerald"
         />
 
@@ -123,82 +152,105 @@ export default function BranchesPage() {
           icon={CircleOff}
           label="Sucursales inactivas"
           value={inactiveCount}
+          subtitle="Pausadas temporalmente"
           color="slate"
         />
       </div>
 
-      {/* Search and filters */}
-      <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+      {/* Barra de búsqueda y filtros (sin doble caja) */}
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:w-80">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar por nombre o dirección..."
+            className="w-full rounded-xl border border-white/10 bg-slate-950/80 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 transition focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+        </div>
 
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar sucursal..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-900/80 py-2.5 pl-10 pr-4 text-sm text-white outline-none placeholder:text-slate-500 focus:border-indigo-500"
-            />
-          </div>
-
-          <div className="flex gap-1 rounded-xl bg-slate-900/80 p-1">
-            {FILTERS.map((filter) => (
+        <div className="inline-flex self-start rounded-xl border border-white/10 bg-slate-900/90 p-1 backdrop-blur-xl sm:self-auto">
+          {filters.map((filter) => {
+            const isActive = statusFilter === filter.id;
+            return (
               <button
                 key={filter.id}
                 type="button"
                 onClick={() => setStatusFilter(filter.id)}
-                className={`rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm ${
-                  statusFilter === filter.id
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-400 hover:bg-slate-800"
+                style={
+                  isActive ? { backgroundColor: primaryColor } : undefined
+                }
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                  isActive
+                    ? "text-white shadow-md"
+                    : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
                 }`}
               >
-                {filter.label}
+                <span>{filter.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                    isActive
+                      ? "bg-black/20 text-white"
+                      : "bg-white/5 text-slate-400"
+                  }`}
+                >
+                  {filter.count}
+                </span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
       {/* Error al cargar */}
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-rose-500/20 bg-rose-500/5 p-4">
-          <AlertCircle className="text-rose-400" size={20} />
-
-          <div className="flex-1">
-            <p className="text-sm font-medium text-rose-200">
-              No se pudieron cargar las sucursales
-            </p>
-            <p className="text-xs text-rose-300/80">{error}</p>
+        <div className="flex flex-col gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur-xl sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-rose-300">
+                No se pudieron cargar las sucursales
+              </p>
+              <p className="mt-0.5 wrap-break-word text-xs text-rose-300/80">
+                {error}
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={refetch}
-            className="text-sm font-medium text-rose-300"
+            className="shrink-0 cursor-pointer self-start rounded-xl border border-rose-500/25 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/25 sm:self-center"
           >
             Reintentar
           </button>
         </div>
       )}
 
-      {/* Error al activar/desactivar */}
-      {/* {toggleError && (
-        <div className="flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-          <AlertCircle className="text-amber-400" size={20} />
-          <p className="text-sm text-amber-200">{toggleError}</p>
-        </div>
-      )} */}
-
-      {/* Branches */}
+      {/* Grid de sucursales */}
       {isLoading && branches.length === 0 ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-40 animate-pulse rounded-2xl bg-slate-800"
-            />
+              className="h-48 animate-pulse rounded-2xl border border-white/10 bg-slate-900/70 p-5"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-11 w-11 rounded-xl bg-white/5" />
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 rounded-md bg-white/10" />
+                    <div className="h-3 w-16 rounded-md bg-white/5" />
+                  </div>
+                </div>
+                <div className="h-6 w-16 rounded-full bg-white/5" />
+              </div>
+              <div className="mt-6 space-y-2 border-t border-white/5 pt-4">
+                <div className="h-3 w-3/4 rounded-md bg-white/5" />
+                <div className="h-3 w-1/2 rounded-md bg-white/5" />
+              </div>
+            </div>
           ))}
         </div>
       ) : filteredBranches.length > 0 ? (
@@ -217,39 +269,65 @@ export default function BranchesPage() {
           })}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/30 px-5 py-12 text-center">
-          <Building2 className="mx-auto text-slate-500" size={32} />
+        <div className="rounded-2xl border border-dashed border-white/15 bg-slate-900/60 px-6 py-14 text-center backdrop-blur-xl">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-slate-400">
+            <Building2 className="h-6 w-6" />
+          </div>
 
-          <h2 className="mt-4 font-semibold text-white">
-            {search || statusFilter !== "ALL"
+          <h2 className="mt-4 text-base font-semibold text-white">
+            {hasActiveFilters
               ? "No encontramos sucursales"
               : "Aún no hay sucursales"}
           </h2>
 
-          <p className="mt-1 text-sm text-slate-400">
-            {search || statusFilter !== "ALL"
-              ? "Prueba cambiando los filtros."
-              : "Cuando registres las sucursales, aparecerán aquí."}
+          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-400">
+            {hasActiveFilters
+              ? "Prueba ajustando tu búsqueda o cambiando el filtro de estado."
+              : "Registra tu primera sucursal para empezar a asignar servicios y empleados."}
           </p>
 
-          {(search || statusFilter !== "ALL") && (
+          {hasActiveFilters ? (
             <button
               type="button"
               onClick={() => {
                 setSearch("");
                 setStatusFilter("ALL");
               }}
-              className="mt-4 text-sm font-medium text-indigo-300"
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
             >
               Limpiar filtros
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              style={{
+                backgroundColor: primaryColor,
+                boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
+              }}
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white transition-all hover:brightness-110"
+            >
+              <Plus className="h-4 w-4" />
+              Crear primera sucursal
             </button>
           )}
         </div>
       )}
 
-      <p className="text-center text-xs text-slate-600">
-        Mostrando {filteredBranches.length} de {branches.length} sucursales
-      </p>
+      {/* Contador */}
+      {branches.length > 0 && (
+        <p className="text-center text-xs text-slate-500">
+          Mostrando{" "}
+          <span className="font-semibold tabular-nums text-slate-300">
+            {filteredBranches.length}
+          </span>{" "}
+          de{" "}
+          <span className="font-semibold tabular-nums text-slate-300">
+            {branches.length}
+          </span>{" "}
+          {branches.length === 1 ? "sucursal" : "sucursales"}
+        </p>
+      )}
 
       <BranchCreateModal
         isOpen={isCreateModalOpen}

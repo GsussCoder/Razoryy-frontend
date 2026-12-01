@@ -7,7 +7,7 @@ import {
   Pencil,
   Percent,
 } from "lucide-react";
-import Modal from "../../../components/ui/Modal";
+import Modal from "../../../shared/components/ui/Modal";
 import { useBranding } from "../../../contexts/BrandingContext";
 import { useEmployees } from "../hooks/useEmployees";
 

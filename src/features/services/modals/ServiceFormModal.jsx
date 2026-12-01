@@ -9,7 +9,7 @@ import {
 import { useBranding } from "../../../contexts/BrandingContext";
 import { useServices } from "../hooks/useServices";
 import { useBranches } from "../../branches/hooks/useBranches";
-import Modal from "../../../components/ui/Modal";
+import Modal from "../../../shared/components/ui/Modal";
 
 const INITIAL_FORM = {
   nameService: "",

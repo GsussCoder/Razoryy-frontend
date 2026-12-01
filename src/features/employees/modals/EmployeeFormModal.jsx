@@ -12,7 +12,7 @@ import {
 import { useRegisterEmployee } from "../hooks/useRegisterEmployee";
 import { useBranches } from "../../branches/hooks/useBranches";
 import { useBranding } from "../../../contexts/BrandingContext";
-import Modal from "../../../components/ui/Modal";
+import Modal from "../../../shared/components/ui/Modal";
 
 const INITIAL_FORM = {
   name: "",
