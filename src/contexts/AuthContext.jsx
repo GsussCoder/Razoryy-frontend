@@ -1,12 +1,38 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import { authApi } from "../services/authApi";
+import { createContext, useContext, useState, useEffect, useMemo } from "react";
+import { authApi } from "../features/auth/services/authApi";
 
-// Mapa de normalización: backend → frontend
 const ROLE_MAP = {
-  SUPER_ADMIN: "superadmin",
+  OWNER: "superadmin", // el backend reserva OWNER para operaciones de plataforma (tenants, todos los usuarios)
   ADMIN: "admin",
+  CASHIER: "cashier",
   EMPLOYEE: "employee",
+  SUPER_ADMIN: "superadmin", // TODO: el esquema actual no contempla superadministrador de plataforma.
 };
+
+const PLAN_MAP = {
+  PRO: "pro",
+  BUSINESS: "business",
+};
+
+function mapAuthResponse(response) {
+  const plan = response.planName || response.plan || null;
+  return {
+    id: response.id,
+    name: response.name,
+    email: response.email,
+    user: response.email,
+    role: ROLE_MAP[response.role] || String(response.role || "").toLowerCase(),
+    isActive: response.isActive,
+    tenantId: response.tenantId || null,
+    // LoginResponse aún no incluye branchId: BranchContext lo resuelve por otras vías. Si el backend lo agrega, se usa directo.
+    branchId: response.branchId || null,
+    barberName: response.tenantName || null,
+    membership: PLAN_MAP[String(plan || "").toUpperCase()] || (plan ? String(plan).toLowerCase() : null),
+    barberSlug: response.tenantSlug || null,
+    barbershopLogo: response.logoUrl || null,
+    // TODO: Telegram se retiró del modelo vigente; reintroducir solo cuando se defina su flujo.
+  };
+}
 
 export const AuthContext = createContext(null);
 
@@ -15,99 +41,52 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Restaurar sesión desde sessionStorage al cargar
-    const savedUser = sessionStorage.getItem("authUser");
-
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        logout();
-      }
+    try {
+      const savedUser = sessionStorage.getItem("authUser");
+      if (savedUser) setUser(JSON.parse(savedUser));
+    } catch {
+      sessionStorage.removeItem("authUser");
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   }, []);
 
-  const login = (apiResponse) => {
-    const {
-      id,
-      name,
-      user: username,
-      role,
-      isActive,
-      tenantId,
-      barberName,
-      membership,
-      barberSlug,
-      barbershopLogo,
-      telegramConnected
-    } = apiResponse;
-
-    // Normalizar rol
-    const normalizedRole = ROLE_MAP[role] || role.toLowerCase();
-
-    // Normalizar membresía
-    const MEMBERSHIP_MAP = {
-      BASIC: "basic",
-      STANDARD: "standard",
-      PROFESSIONAL: "professional",
-    };
-    const normalizedMembership = membership
-      ? MEMBERSHIP_MAP[membership] || membership.toLowerCase()
-      : null;
-
-    const userData = {
-      id,
-      name,
-      user: username,
-      role: normalizedRole,
-      isActive,
-      tenantId: tenantId || null,
-      barberName: barberName,
-      membership: normalizedMembership,
-      barberSlug: barberSlug,
-      barbershopLogo: barbershopLogo,
-      telegramConnected: telegramConnected,
-    };
-
+  const login = (response) => {
+    const userData = mapAuthResponse(response);
     setUser(userData);
     sessionStorage.setItem("authUser", JSON.stringify(userData));
+    return userData;
   };
 
   const updateUser = (partialUser) => {
-    const newUser = { ...user, ...partialUser };
-
-    setUser(newUser);
-
-    sessionStorage.setItem("authUser", JSON.stringify(newUser));
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, ...partialUser };
+      sessionStorage.setItem("authUser", JSON.stringify(next));
+      return next;
+    });
   };
 
   const logout = async () => {
-    await authApi.logout();
-    sessionStorage.removeItem("authUser");
+    try {
+      await authApi.logout();
+    } finally {
+      setUser(null);
+      sessionStorage.removeItem("authUser");
+    }
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        login,
-        updateUser,
-        logout,
-        isAuthenticated: !!user,
-        isLoading,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo(() => ({
+    user, login, updateUser, logout,
+    isAuthenticated: !!user,
+    isLoading,
+  }), [user, isLoading]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth debe usarse dentro de AuthProvider");
-  }
+  if (!context) throw new Error("useAuth debe usarse dentro de AuthProvider");
   return context;
 }

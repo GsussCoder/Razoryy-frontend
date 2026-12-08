@@ -7,6 +7,7 @@ import App from "./App.jsx";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import { BrandingProvider } from "./contexts/BrandingContext.jsx";
 import { ToastProvider } from "./contexts/ToastContext.jsx";
+import { BranchProvider } from "./contexts/BranchContext.jsx";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -22,7 +23,9 @@ createRoot(document.getElementById("root")).render(
     <AuthProvider>
       <BrandingProvider>
         <ToastProvider>
-          <App />
+          <BranchProvider>
+            <App />
+          </BranchProvider>
         </ToastProvider>
       </BrandingProvider>
     </AuthProvider>

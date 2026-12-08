@@ -1,10 +1,22 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background-color: #0f172a;
-  color: #f1f5f9;
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #020617; /* slate-950 */
+    color: #f1f5f9;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+  }
 }
 
 /* Adaptación para el menú desplegable y texto del teléfono */
@@ -26,11 +38,6 @@ body {
   box-shadow: none !important;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
-}
-
 @keyframes toast-progress {
   from { width: 100%; }
   to { width: 0%; }
@@ -43,33 +50,29 @@ body {
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #334155 #0f172a;
+  scrollbar-color: #334155 #020617;
 }
 
 /* Chrome, Edge, Safari, Brave (WebKit) */
 ::-webkit-scrollbar {
   width: 8px;
-  height: 8px; /* Para scrollbars horizontales en tablas/contenedores */
+  height: 8px;
 }
 
-/* Fondo del carril (Track) */
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #020617;
 }
 
-/* Barrita desplazable (Thumb) */
 ::-webkit-scrollbar-thumb {
   background: #334155;
   border-radius: 9999px;
-  border: 2px solid #0f172a; /* Margen estético alrededor de la barra */
+  border: 2px solid #020617;
 }
 
-/* Estado Hover (al pasar el mouse) */
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
 
-/* Esquinas de intersección de scrolls */
 ::-webkit-scrollbar-corner {
-  background: #0f172a;
+  background: #020617;
 }

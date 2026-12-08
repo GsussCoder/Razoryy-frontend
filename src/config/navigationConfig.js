@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
-  Calendar,
+  CalendarDays,
+  CalendarSearch,
   Users,
   ScissorsIcon,
   Package,
@@ -12,88 +13,108 @@ import {
   BanknoteArrowUp,
   ChartNoAxesCombinedIcon,
   Store,
+  Receipt,
+  Coins,
 } from "lucide-react";
 import { FEATURES } from "./permissions";
 
 export const NAVIGATION_BY_ROLE = {
   admin: {
-    roleLabel: "Admin",
+    roleLabel: "Administrador",
     top: [
       {
         title: null,
         items: [
           {
             to: "/dashboard",
-            label: "Panel de control",
+            label: "Resumen general",
             icon: LayoutDashboard,
             feature: null,
           },
         ],
       },
       {
-        title: "Operaciones",
+        title: "Operación diaria",
         items: [
           {
             to: "/agenda",
-            label: "Calendario de citas",
-            icon: Calendar,
+            label: "Agenda de citas",
+            icon: CalendarDays,
             feature: FEATURES.NAV_APPOINTMENTS,
           },
           {
+            to: "/appointments",
+            label: "Gestión de citas",
+            icon: CalendarSearch,
+            feature: FEATURES.NAV_APPOINTMENTS,
+          },
+          {
+            to: "/pos",
+            label: "Punto de venta",
+            icon: Wallet,
+            feature: FEATURES.NAV_POS,
+          },
+          {
             to: "/boxes",
-            label: "Registro de cajas",
+            label: "Arqueo de caja",
             icon: Archive,
             feature: FEATURES.NAV_BOXES,
           },
         ],
       },
       {
-        title: "Finanzas",
+        title: "Finanzas y contabilidad",
         items: [
           {
             to: "/payments",
-            label: "Registros financieros",
+            label: "Historial de pagos",
             icon: DollarSign,
             feature: FEATURES.NAV_PAYMENTS,
           },
           {
             to: "/expenses",
-            label: "Gastos",
+            label: "Gestión de gastos",
             icon: BanknoteArrowUp,
             feature: FEATURES.NAV_EXPENSES,
           },
           {
+            to: "/payroll",
+            label: "Liquidaciones de nómina",
+            icon: Coins,
+            feature: FEATURES.NAV_PAYROLL,
+          },
+          {
             to: "/reports",
-            label: "Reportes",
+            label: "Informes y análisis",
             icon: ChartNoAxesCombinedIcon,
-            feature: FEATURES.NAV_PAYMENTS,
+            feature: FEATURES.NAV_REPORTS,
           },
         ],
       },
       {
-        title: "Gestión",
+        title: "Administración",
         items: [
           {
             to: "/employees",
-            label: "Empleados",
+            label: "Equipo de trabajo",
             icon: Users,
             feature: FEATURES.NAV_EMPLOYEES,
           },
           {
             to: "/branches",
-            label: "Sucursales",
+            label: "Sedes y sucursales",
             icon: Store,
             feature: FEATURES.NAV_BRANCHES,
           },
           {
             to: "/services",
-            label: "Servicios",
+            label: "Catálogo de servicios",
             icon: ScissorsIcon,
             feature: FEATURES.NAV_SERVICES,
           },
           {
             to: "/products",
-            label: "Productos",
+            label: "Inventario de productos",
             icon: Package,
             feature: FEATURES.NAV_PRODUCTS,
           },
@@ -101,10 +122,10 @@ export const NAVIGATION_BY_ROLE = {
       },
     ],
     bottom: [
-      { to: "/account", label: "Mi cuenta", icon: User, feature: null },
+      { to: "/account", label: "Mi perfil", icon: User, feature: null },
       {
         to: "/settings",
-        label: "Configuración",
+        label: "Ajustes del negocio",
         icon: Settings,
         feature: FEATURES.NAV_SETTINGS,
       },
@@ -118,24 +139,30 @@ export const NAVIGATION_BY_ROLE = {
         items: [
           {
             to: "/dashboard",
-            label: "Panel de control",
+            label: "Resumen general",
             icon: LayoutDashboard,
             feature: null,
           },
         ],
       },
       {
-        title: "Operaciones",
+        title: "Operación diaria",
         items: [
           {
             to: "/agenda",
-            label: "Citas",
-            icon: Calendar,
+            label: "Agenda de citas",
+            icon: CalendarDays,
             feature: FEATURES.NAV_APPOINTMENTS,
           },
           {
+            to: "/pos",
+            label: "Punto de venta",
+            icon: Wallet,
+            feature: FEATURES.NAV_POS,
+          },
+          {
             to: "/boxes",
-            label: "Caja",
+            label: "Arqueo de caja",
             icon: Archive,
             feature: FEATURES.NAV_BOXES,
           },
@@ -146,20 +173,20 @@ export const NAVIGATION_BY_ROLE = {
         items: [
           {
             to: "/payments",
-            label: "Pagos",
+            label: "Historial de pagos",
             icon: DollarSign,
             feature: FEATURES.NAV_PAYMENTS,
           },
           {
             to: "/expenses",
-            label: "Gastos",
+            label: "Gestión de gastos",
             icon: BanknoteArrowUp,
             feature: FEATURES.NAV_EXPENSES,
           },
         ],
       },
     ],
-    bottom: [{ to: "/account", label: "Mi cuenta", icon: User, feature: null }],
+    bottom: [{ to: "/account", label: "Mi perfil", icon: User, feature: null }],
   },
   employee: {
     roleLabel: "Empleado",
@@ -169,54 +196,70 @@ export const NAVIGATION_BY_ROLE = {
         items: [
           {
             to: "/dashboard",
-            label: "Panel de control",
+            label: "Resumen general",
             icon: LayoutDashboard,
-            feature: null,
-          },
-          {
-            to: "/agenda",
-            label: "Mis citas",
-            icon: Calendar,
-            feature: FEATURES.NAV_APPOINTMENTS,
-          },
-          {
-            to: "/my-payments",
-            label: "Mis pagos",
-            icon: Wallet,
             feature: null,
           },
         ],
       },
+      {
+        title: "Operación diaria",
+        items: [
+          {
+            to: "/agenda",
+            label: "Mi agenda",
+            icon: CalendarDays,
+            feature: FEATURES.NAV_APPOINTMENTS,
+          },
+        ],
+      },
+      {
+        title: "Mi historial",
+        items: [
+          {
+            to: "/my-payments",
+            label: "Mis servicios",
+            icon: Receipt,
+            feature: FEATURES.VIEW_MY_PAYMENTS,
+          },
+          {
+            to: "/my-payroll",
+            label: "Mis liquidaciones",
+            icon: Coins,
+            feature: FEATURES.VIEW_MY_PAYROLL,
+          },
+        ],
+      },
     ],
-    bottom: [{ to: "/account", label: "Mi cuenta", icon: User, feature: null }],
+    bottom: [{ to: "/account", label: "Mi perfil", icon: User, feature: null }],
   },
   superadmin: {
-    roleLabel: "Super admin",
+    roleLabel: "Superadministrador",
     top: [
       {
         title: null,
         items: [
           {
             to: "/metrics",
-            label: "Métricas Globales",
+            label: "Panel de métricas",
             icon: LayoutDashboard,
             feature: FEATURES.NAV_METRICS,
           },
           {
             to: "/barbershops",
-            label: "Barberías",
+            label: "Gestión de barberías",
             icon: Store,
             feature: FEATURES.NAV_TENANTS,
           },
           {
             to: "/users",
-            label: "Usuarios",
+            label: "Gestión de usuarios",
             icon: Users,
             feature: FEATURES.NAV_USERS,
           },
         ],
       },
     ],
-    bottom: [{ to: "/account", label: "Mi cuenta", icon: User, feature: null }],
+    bottom: [{ to: "/account", label: "Mi perfil", icon: User, feature: null }],
   },
 };

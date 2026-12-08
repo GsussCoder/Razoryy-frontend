@@ -7,37 +7,40 @@ import {
 import { useAuth } from "./contexts/AuthContext";
 import { FEATURES } from "./config/permissions";
 import { NAVIGATION_BY_ROLE } from "./config/navigationConfig";
-import Landing from "./components/Landing";
-import Login from "./components/Login";
-import Register from "./components/Register";
-import Booking from "./components/booking/Booking";
-import ProtectedRoute from "./components/ProtectedRoute";
+import Landing from "./features/landing/pages/Landing";
+import Login from "./features/auth/pages/Login";
+import Register from "./features/auth/pages/Register";
+import Booking from "./features/bookings/pages/Booking";
+import ProtectedRoute from "./shared/routing/ProtectedRoute";
 import AppLayout from "./layout/AppLayout";
-import UserAccount from "./components/UserAccount";
-import TicketsPage from "./components/tickets/TicketsPage";
-import AppointmentsPage from "./components/appointments/AppointmentsPage";
-import AdminOverview from "./components/admin/AdminOverview";
-import AdminEmployees from "./components/admin/AdminEmployees";
-import AdminServices from "./components/admin/AdminServices";
-import AdminProducts from "./components/admin/AdminProducts";
-import AdminExpenses from "./components/admin/AdminExpenses";
-import AdminPayments from "./components/admin/AdminPayments";
-import AdminBoxes from "./components/admin/AdminBoxes";
-import AdminSettings from "./components/admin/AdminSettings";
-import EmployeeOverview from "./components/employee/EmployeeOverview";
-import EmployeeRegisterPayment from "./components/employee/EmployeeRegisterPayment";
-import EmployeeMyPayments from "./components/employee/EmployeeMyPayments";
-import SuperAdminMetrics from "./components/superadmin/SuperAdminMetrics";
-import SuperAdminTenants from "./components/superadmin/SuperAdminTenants";
-import SuperAdminUsers from "./components/superadmin/SuperAdminUsers";
-import AdminReports from "./components/admin/AdminReports";
+import UserAccount from "./features/account/pages/UserAccountPage";
+import ScheduleCalendarPage from "./features/appointments/pages/ScheduleCalendarPage";
+import AdminExpenses from "./features/finance/expenses/pages/ExpensesPage";
+import AdminPayments from "./features/finance/payments/pages/PaymentsPage";
+import AdminBoxes from "./features/finance/boxes/pages/BoxesPage";
+import PayrollPage from "./features/finance/payroll/pages/PayrollPage";
+import MyPayrollPage from "./features/finance/payroll/pages/MyPayrollPage";
+import MyPayments from "./features/finance/payments/pages/MyPaymentsPage";
+import DashboardPage from "./features/dashboard/pages/DashboardPage";
+import PosPage from "./features/pos/pages/PosPage";
+import SuperAdminMetrics from "./features/superadmin/pages/SuperAdminMetricsPage";
+import SuperAdminTenants from "./features/superadmin/pages/SuperAdminTenantsPage";
+import SuperAdminUsers from "./features/superadmin/pages/SuperAdminUsersPage";
+import AdminReports from "./features/finance/reports/pages/ReportsPage";
 import TourProvider from "./tours/TourProvider";
+import BranchesPage from "./features/branches/pages/BranchesPage";
+import EmployeesPage from "./features/employees/pages/EmployeesPage";
+import ServicesPage from "./features/services/pages/ServicesPage";
+import Terms from "./features/landing/pages/legal/Terms";
+import Privacy from "./features/landing/pages/legal/Privacy";
+import ProductsPage from "./features/products/pages/ProductsPage";
+import SettingsPage from "./features/settings/pages/SettingsPage";
+import AppointmentsPage from "./features/appointments/pages/AppointmentsPage";
 
 function DashboardView() {
   const { user } = useAuth();
-  if (user?.role === "admin") return <AdminOverview />;
-  if (user?.role === "employee") return <EmployeeOverview />;
   if (user?.role === "superadmin") return <SuperAdminMetrics />;
+  if (["admin", "cashier", "employee"].includes(user?.role)) return <DashboardPage />;
   return <Navigate to="/login" replace />;
 }
 
@@ -64,6 +67,8 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/booking/:barberSlug" element={<Booking />} />
 
         {/* Rutas Protegidas en Layout */}
@@ -90,16 +95,9 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/assigns" element={<Navigate to="/agenda" replace />} />
           <Route
-            path="/assigns"
-            element={
-              <ProtectedRoute>
-                <TicketsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/agenda"
+            path="/appointments"
             element={
               <ProtectedRoute>
                 <AppointmentsPage />
@@ -107,10 +105,26 @@ export default function App() {
             }
           />
           <Route
+            path="/agenda"
+            element={
+              <ProtectedRoute>
+                <ScheduleCalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/branches"
+            element={
+              <ProtectedRoute requiredFeature={FEATURES.NAV_BRANCHES}>
+                <BranchesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/employees"
             element={
               <ProtectedRoute requiredFeature={FEATURES.NAV_EMPLOYEES}>
-                <AdminEmployees />
+                <EmployeesPage />
               </ProtectedRoute>
             }
           />
@@ -118,14 +132,14 @@ export default function App() {
             path="/services"
             element={
               <ProtectedRoute requiredFeature={FEATURES.NAV_SERVICES}>
-                <AdminServices />
+                <ServicesPage />
               </ProtectedRoute>
             }
           />
           <Route
             path="/reports"
             element={
-              <ProtectedRoute requiredFeature={FEATURES.NAV_SERVICES}>
+              <ProtectedRoute requiredFeature={FEATURES.NAV_REPORTS}>
                 <AdminReports />
               </ProtectedRoute>
             }
@@ -134,7 +148,7 @@ export default function App() {
             path="/products"
             element={
               <ProtectedRoute requiredFeature={FEATURES.NAV_PRODUCTS}>
-                <AdminProducts />
+                <ProductsPage />
               </ProtectedRoute>
             }
           />
@@ -143,6 +157,14 @@ export default function App() {
             element={
               <ProtectedRoute requiredFeature={FEATURES.NAV_EXPENSES}>
                 <AdminExpenses />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payroll"
+            element={
+              <ProtectedRoute requiredFeature={FEATURES.NAV_PAYROLL}>
+                <PayrollPage />
               </ProtectedRoute>
             }
           />
@@ -166,17 +188,37 @@ export default function App() {
             path="/settings"
             element={
               <ProtectedRoute requiredFeature={FEATURES.NAV_SETTINGS}>
-                <AdminSettings />
+                <SettingsPage />
               </ProtectedRoute>
             }
           />
 
-          {/* Rutas Employee */}
+          {/* Cobro (POS) y pagos propios */}
+          <Route path="/register-payment" element={<Navigate to="/pos" replace />} />
           <Route
-            path="/register-payment"
-            element={<EmployeeRegisterPayment />}
+            path="/pos"
+            element={
+              <ProtectedRoute requiredFeature={FEATURES.NAV_POS}>
+                <PosPage />
+              </ProtectedRoute>
+            }
           />
-          <Route path="/my-payments" element={<EmployeeMyPayments />} />
+          <Route
+            path="/my-payroll"
+            element={
+              <ProtectedRoute requiredFeature={FEATURES.VIEW_MY_PAYROLL}>
+                <MyPayrollPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-payments"
+            element={
+              <ProtectedRoute requiredFeature={FEATURES.VIEW_MY_PAYMENTS}>
+                <MyPayments />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Rutas SuperAdmin */}
           <Route
