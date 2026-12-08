@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Loader2, Send } from "lucide-react";
-import { apiClient } from "../../../services/apiClient";
+import { apiClient } from "../../../lib/apiClient";
 import { useToast } from "../../../contexts/ToastContext";
 
 export function ContactSection() {
