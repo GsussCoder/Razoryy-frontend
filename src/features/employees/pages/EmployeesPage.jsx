@@ -21,6 +21,8 @@ import { useBreakpoint } from "../../../tours/useBreakpoint";
 import { createEmployeesTour } from "../../../tours/steps/employeesTour";
 import { EditEmployeeModal } from "../modals/EditEmployeeModal";
 import DataTable from "../../../shared/components/ui/DataTable";
+import PageHeader from "../../../shared/components/ui/PageHeader";
+import PrimaryButton from "../../../shared/components/ui/PrimaryButton";
 import SummaryCard from "../../../shared/components/ui/SummaryCard";
 import { useBranches } from "../../branches/hooks/useBranches";
 
@@ -85,12 +87,7 @@ export default function EmployeesPage() {
         return (
           <div className="flex min-w-44 items-center gap-3">
             <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-bold"
-              style={{
-                color: primaryColor,
-                backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
-                borderColor: `color-mix(in srgb, ${primaryColor} 25%, transparent)`,
-              }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-sm font-bold text-slate-300"
             >
               {initial}
             </div>
@@ -124,7 +121,7 @@ export default function EmployeesPage() {
       accessor: "branch",
       render: (branch) =>
         branch ? (
-          <span className="inline-flex max-w-44 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-slate-200">
+          <span className="inline-flex max-w-44 items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-800/60 px-2.5 py-0.5 text-xs font-medium text-slate-300">
             <Building2
               className="h-3 w-3 shrink-0"
               style={{ color: primaryColor }}
@@ -172,7 +169,7 @@ export default function EmployeesPage() {
             }
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
               value
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                 : "border-rose-500/20 bg-rose-500/10 text-rose-400"
             } ${
               isCurrentUser || isToggling
@@ -202,7 +199,7 @@ export default function EmployeesPage() {
           type="button"
           onClick={() => handleEdit(row)}
           title="Editar empleado"
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/10 hover:bg-white/10 hover:text-white"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/50 bg-slate-800/60 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
         >
           <Pencil className="h-3.5 w-3.5" />
           Editar
@@ -213,60 +210,31 @@ export default function EmployeesPage() {
 
   return (
     <div id="panel-employees" className="space-y-6">
-      {/* Encabezado */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
-            style={{
-              color: primaryColor,
-              backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
-              borderColor: `color-mix(in srgb, ${primaryColor} 28%, transparent)`,
-            }}
-          >
-            Equipo
-          </span>
-
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
-            Empleados
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Gestiona tu equipo, comisiones y las sucursales a las que pertenece.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={refetch}
-            disabled={isLoading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
-            />
-            <span className="hidden sm:inline">Actualizar</span>
-          </button>
-
-          {canManage && (
+      <PageHeader
+        eyebrow="Equipo"
+        title="Empleados"
+        description="Gestiona tu equipo, comisiones y las sucursales a las que pertenece."
+        action={
+          <div className="flex items-center gap-2.5">
             <button
-              id="new-employee-button"
               type="button"
-              onClick={() => setShowFormModal(true)}
-              style={{
-                backgroundColor: primaryColor,
-                boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
-              }}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 sm:flex-initial"
+              onClick={refetch}
+              disabled={isLoading}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" />
-              Nuevo empleado
+              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">Actualizar</span>
             </button>
-          )}
-        </div>
-      </div>
+            {canManage && (
+              <PrimaryButton id="new-employee-button" icon={Plus} onClick={() => setShowFormModal(true)}>
+                Agregar empleado
+              </PrimaryButton>
+            )}
+          </div>
+        }
+      />
 
-      {/* Tarjetas Bento KPI */}
+            {/* Tarjetas Bento KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Users}
