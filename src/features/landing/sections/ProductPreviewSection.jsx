@@ -34,9 +34,9 @@ const TABS = [
     icon: DollarSign,
     title: "Liquidación automática por especialista",
     description:
-      "Calcula cuánto produjo cada miembro del equipo y registra bonos o deducciones.",
-    image: null,
-    imageMobile: null,
+      "Calcula cuánto se le debe a cada miembro del equipo y su saldo pendiente.",
+    image: "/previews/reports_payroll_preview.webp",
+    imageMobile: "/previews/reports_payroll_preview_mobile.webp",
   },
 ];
 
