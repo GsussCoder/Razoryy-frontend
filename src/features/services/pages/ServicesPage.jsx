@@ -17,16 +17,12 @@ import { usePageTour } from "../../../tours/usePageTour";
 import { useBreakpoint } from "../../../tours/useBreakpoint";
 import { createServicesTour } from "../../../tours/steps/servicesTour";
 import DataTable from "../../../shared/components/ui/DataTable";
+import PageHeader from "../../../shared/components/ui/PageHeader";
+import PrimaryButton from "../../../shared/components/ui/PrimaryButton";
 import ServiceFormModal from "../modals/ServiceFormModal";
 import ConfirmDeleteModal from "../../../shared/components/modals/ConfirmDeleteModal";
 import SummaryCard from "../../../shared/components/ui/SummaryCard";
-
-const formatPrice = (value) =>
-  new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    maximumFractionDigits: 0,
-  }).format(Number(value) || 0);
+import { formatCurrency } from "../../../lib/format";
 
 export default function ServicesPage() {
   const { can } = usePermissions();
@@ -138,8 +134,8 @@ export default function ServicesPage() {
       header: "Precio",
       accessor: "price",
       render: (value) => (
-        <span className="whitespace-nowrap font-bold tabular-nums text-emerald-400">
-          {formatPrice(value)}
+        <span className="whitespace-nowrap font-bold tabular-nums text-emerald-300">
+          {formatCurrency(value)}
         </span>
       ),
     },
@@ -164,7 +160,7 @@ export default function ServicesPage() {
                   type="button"
                   onClick={() => handleEdit(row)}
                   title="Editar servicio"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/10 hover:bg-white/10 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/50 bg-slate-800/60 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Editar
@@ -188,60 +184,31 @@ export default function ServicesPage() {
 
   return (
     <div id="panel-services" className="space-y-6">
-      {/* Encabezado */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
-            style={{
-              color: primaryColor,
-              backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
-              borderColor: `color-mix(in srgb, ${primaryColor} 28%, transparent)`,
-            }}
-          >
-            Catálogo
-          </span>
-
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
-            Servicios
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Administra los servicios, precios y duración de cada sucursal.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={refetch}
-            disabled={isLoading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
-            />
-            <span className="hidden sm:inline">Actualizar</span>
-          </button>
-
-          {canManage && (
+      <PageHeader
+        eyebrow="Catálogo"
+        title="Catálogo de servicios"
+        description="Administra los servicios, precios y duración de cada sucursal."
+        action={
+          <div className="flex items-center gap-2.5">
             <button
-              id="new-service-button"
               type="button"
-              onClick={handleCreate}
-              style={{
-                backgroundColor: primaryColor,
-                boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
-              }}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 sm:flex-initial"
+              onClick={refetch}
+              disabled={isLoading}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" />
-              Crear servicio
+              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">Actualizar</span>
             </button>
-          )}
-        </div>
-      </div>
+            {canManage && (
+              <PrimaryButton id="new-service-button" icon={Plus} onClick={handleCreate}>
+                Nuevo servicio
+              </PrimaryButton>
+            )}
+          </div>
+        }
+      />
 
-      {/* Tarjetas Bento KPI */}
+            {/* Tarjetas Bento KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Scissors}
@@ -254,7 +221,7 @@ export default function ServicesPage() {
         <SummaryCard
           icon={DollarSign}
           label="Precio promedio"
-          value={formatPrice(averagePrice)}
+          value={formatCurrency(averagePrice)}
           subtitle="Tarifa media por servicio"
           color="emerald"
         />

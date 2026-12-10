@@ -212,7 +212,7 @@ export default function EmployeesPage() {
     <div id="panel-employees" className="space-y-6">
       <PageHeader
         eyebrow="Equipo"
-        title="Empleados"
+        title="Equipo de trabajo"
         description="Gestiona tu equipo, comisiones y las sucursales a las que pertenece."
         action={
           <div className="flex items-center gap-2.5">

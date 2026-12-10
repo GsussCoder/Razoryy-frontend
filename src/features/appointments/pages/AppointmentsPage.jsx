@@ -10,7 +10,7 @@ export default function AppointmentsPage() {
     <div id="panel-appointments" className="space-y-6">
       <PageHeader
         eyebrow={isEmployee ? "Mi agenda" : "Operaciones"}
-        title={isEmployee ? "Mis citas" : "Citas"}
+        title={isEmployee ? "Mis citas" : "Gestión de citas"}
         description="Gestiona el estado de las citas: confirmar, iniciar, cobrar (finaliza la cita) o cancelar."
       />
 
