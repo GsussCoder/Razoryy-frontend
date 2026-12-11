@@ -1,4 +1,4 @@
-import { apiClient } from "../../../services/apiClient";
+import { apiClient } from "../../../lib/apiClient";
 
 export const branchesApi = {
     getAll: async () => (await apiClient.get("/api/v1/branches")),

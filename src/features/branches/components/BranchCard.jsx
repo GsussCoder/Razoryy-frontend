@@ -12,8 +12,8 @@ export default function BranchCard({ branch, isToggling, changeState }) {
 
   return (
     <article
-      className={`group flex flex-col justify-between rounded-2xl border bg-slate-900/90 p-5 shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 ${
-        active ? "border-white/10" : "border-white/5 opacity-85 hover:opacity-100"
+      className={`group flex flex-col justify-between rounded-2xl border bg-slate-900/70 border-slate-800 p-5 shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 ${
+        active ? "border-slate-800" : "border-slate-800 opacity-85 hover:opacity-100"
       }`}
     >
       <div>
@@ -24,7 +24,7 @@ export default function BranchCard({ branch, isToggling, changeState }) {
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                 active
                   ? ""
-                  : "border-white/10 bg-white/5 text-slate-400"
+                  : "border-slate-700/70 bg-slate-800/60 text-slate-400"
               }`}
               style={
                 active
@@ -52,8 +52,8 @@ export default function BranchCard({ branch, isToggling, changeState }) {
           <span
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
               active
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                : "border-white/10 bg-white/5 text-slate-400"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                : "border-slate-700/70 bg-slate-800/60 text-slate-400"
             }`}
           >
             <span

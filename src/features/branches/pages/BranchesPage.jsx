@@ -10,6 +10,8 @@ import {
   Store,
 } from "lucide-react";
 import { useBranding } from "../../../contexts/BrandingContext";
+import PageHeader from "../../../shared/components/ui/PageHeader";
+import PrimaryButton from "../../../shared/components/ui/PrimaryButton";
 import { useBranches } from "../hooks/useBranches";
 import BranchCard from "../components/BranchCard";
 import SummaryCard from "../../../shared/components/ui/SummaryCard";
@@ -77,60 +79,29 @@ export default function BranchesPage() {
 
   return (
     <section id="panel-branches" className="space-y-6">
-      {/* Encabezado */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
-            style={{
-              color: primaryColor,
-              backgroundColor: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
-              borderColor: `color-mix(in srgb, ${primaryColor} 28%, transparent)`,
-            }}
-          >
-            <Store className="h-3 w-3" />
-            Ubicaciones
-          </span>
+      <PageHeader
+        eyebrow="Ubicaciones"
+        title="Sedes y sucursales"
+        description="Administra los locales asociados a tu negocio y su disponibilidad."
+        action={
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isLoading}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">Actualizar</span>
+            </button>
+            <PrimaryButton id="new-branch-button" icon={Plus} onClick={() => setIsCreateModalOpen(true)}>
+              Nueva sucursal
+            </PrimaryButton>
+          </div>
+        }
+      />
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
-            Sucursales
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-400">
-            Administra los locales asociados a tu negocio y su disponibilidad.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={refetch}
-            disabled={isLoading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
-            />
-            <span className="hidden sm:inline">Actualizar</span>
-          </button>
-
-          <button
-            id="new-branch-button"
-            type="button"
-            onClick={() => setIsCreateModalOpen(true)}
-            style={{
-              backgroundColor: primaryColor,
-              boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
-            }}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 sm:flex-initial"
-          >
-            <Plus className="h-4 w-4" />
-            Nueva sucursal
-          </button>
-        </div>
-      </header>
-
-      {/* Tarjetas Bento KPI */}
+            {/* Tarjetas Bento KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Building2}
@@ -298,18 +269,9 @@ export default function BranchesPage() {
               Limpiar filtros
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() => setIsCreateModalOpen(true)}
-              style={{
-                backgroundColor: primaryColor,
-                boxShadow: `0 10px 25px -5px color-mix(in srgb, ${primaryColor} 35%, transparent)`,
-              }}
-              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white transition-all hover:brightness-110"
-            >
-              <Plus className="h-4 w-4" />
+            <PrimaryButton className="mt-5" icon={Plus} onClick={() => setIsCreateModalOpen(true)}>
               Crear primera sucursal
-            </button>
+            </PrimaryButton>
           )}
         </div>
       )}
