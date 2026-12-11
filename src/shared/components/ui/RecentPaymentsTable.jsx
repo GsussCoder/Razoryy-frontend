@@ -20,7 +20,7 @@ export default function RecentPaymentsTable({ payments = [], limit = 5 }) {
           minute: "2-digit",
         }),
     },
-    { header: "Empleado", accessor: "userName" },
+    { header: "Quién registro", accessor: "userName" },
     {
       header: "Método de Pago",
       accessor: "paymentType",
