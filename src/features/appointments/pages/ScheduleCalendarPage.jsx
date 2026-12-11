@@ -1,5 +1,12 @@
 import { useState, useMemo } from "react";
-import { Calendar, Clock, Scissors, TrendingUp } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  Clock,
+  Copy,
+  Scissors,
+  TrendingUp,
+} from "lucide-react";
 import { useAppointments } from "../hooks/useAppointments";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useBranding } from "../../../contexts/BrandingContext";
@@ -30,6 +37,7 @@ export default function ScheduleCalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const isMobile = useBreakpoint();
   usePageTour("agenda", () => createAgendaTour({ role: user?.role, isMobile }));
@@ -214,6 +222,25 @@ export default function ScheduleCalendarPage() {
                 />
               </svg>
             </a>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(
+                  `${window.location.origin}/booking/${user.barberSlug}`,
+                );
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              title="Copiar enlace"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-950/50 p-1.5 text-slate-400 transition hover:border-slate-700 hover:text-white"
+            >
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-green-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+            </button>
           </div>
         )}
       </div>
