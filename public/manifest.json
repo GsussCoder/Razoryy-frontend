@@ -2,7 +2,7 @@
     "id": "/",
     "name": "Razoryy",
     "short_name": "Razoryy",
-    "start_url": "/",
+    "start_url": "/login",
     "display": "standalone",
     "background_color": "#0f172a",
     "theme_color": "#0f172a",
