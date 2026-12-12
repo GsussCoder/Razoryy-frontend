@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft } from "lucide-react";
 import { useLogin } from "../hooks/useLogin";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 import RazoryyLogo from "../../../assets/logo.svg";
+
+const OAUTH_ERRORS = {
+  google_failed: "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
+  google_email: "Tu cuenta de Google no tiene un correo verificado.",
+  google_expired: "La sesión de Google expiró. Vuelve a continuar con Google.",
+  inactive: "Tu cuenta está desactivada. Contacta al administrador.",
+};
 
 export default function Login() {
   const { doLogin, isLoading, error } = useLogin();
@@ -10,6 +18,9 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const oauthError = OAUTH_ERRORS[searchParams.get("error")] || "";
+  const displayError = error || oauthError;
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -21,8 +32,6 @@ export default function Login() {
   return (
     <main className="relative min-h-screen flex items-center justify-center bg-slate-950 p-4 overflow-hidden">
       {/* Brillo ambiental de fondo */}
-
-      
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 rounded-full bg-indigo-600/15 blur-3xl"
@@ -129,10 +138,10 @@ export default function Login() {
               </div>
             </div>
 
-            {error && (
+            {displayError && (
               <div className="p-3 bg-red-500/10 border border-red-500/25 rounded-xl">
                 <p className="text-xs sm:text-sm text-red-400 text-center">
-                  {error}
+                  {displayError}
                 </p>
               </div>
             )}
@@ -152,6 +161,10 @@ export default function Login() {
               )}
             </button>
           </form>
+
+          <div className="mt-6">
+            <GoogleAuthButton label="Iniciar sesión con Google" />
+          </div>
 
           <p className="mt-6 text-center text-sm text-slate-400">
             ¿Aún no tienes cuenta?{" "}

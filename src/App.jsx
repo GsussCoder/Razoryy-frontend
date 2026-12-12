@@ -11,13 +11,12 @@ import { NAVIGATION_BY_ROLE } from "./config/navigationConfig";
 import ProtectedRoute from "./shared/routing/ProtectedRoute";
 import AppLayout from "./layout/AppLayout";
 import TourProvider from "./tours/TourProvider";
-
-// Eager — solo lo que el usuario ve en la primera pantalla
 import Landing from "./features/landing/pages/Landing";
 import Login from "./features/auth/pages/Login";
 import Register from "./features/auth/pages/Register";
+import CompleteProfile from "./features/auth/pages/CompleteProfile";
+import OAuthCallback from "./features/auth/pages/OAuthCallback"
 
-// Lazy — todo lo demás se descarga bajo demanda
 const Booking = lazy(() => import("./features/bookings/pages/Booking"));
 const Terms = lazy(() => import("./features/landing/pages/legal/Terms"));
 const Privacy = lazy(() => import("./features/landing/pages/legal/Privacy"));
@@ -111,6 +110,8 @@ export default function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/oauth/callback" element={<OAuthCallback />} />
+            <Route path="/register/complete" element={<CompleteProfile />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/booking/:barberSlug" element={<Booking />} />
