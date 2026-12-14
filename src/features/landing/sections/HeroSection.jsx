@@ -90,7 +90,7 @@ export function HeroSection() {
 
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 20 días
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 15 días
               gratis
             </span>
             <span className="inline-flex items-center gap-1.5">

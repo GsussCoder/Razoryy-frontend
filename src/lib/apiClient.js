@@ -18,10 +18,48 @@ export class ApiError extends Error {
 /** Arma un query string ignorando valores vacíos: buildQuery({ a: 1, b: "" }) -> "?a=1" */
 export function buildQuery(params = {}) {
   const query = Object.entries(params)
-    .filter(([, value]) => value !== undefined && value !== null && value !== "")
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .filter(
+      ([, value]) => value !== undefined && value !== null && value !== "",
+    )
+    .map(
+      ([key, value]) =>
+        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
+    )
     .join("&");
   return query ? `?${query}` : "";
+}
+
+// --- Refresh token state ---
+let isRefreshing = false;
+let failedQueue = [];
+
+function processQueue(error, success) {
+  failedQueue.forEach(({ resolve, reject }) => {
+    if (success) resolve();
+    else reject(error);
+  });
+  failedQueue = [];
+}
+
+async function refreshSession() {
+  const response = await fetch(`${base}/api/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new ApiError("Refresh falló", response.status);
+  }
+
+  return true;
+}
+
+async function parseResponse(response) {
+  if (response.status === 204) return null;
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) return response.json();
+  const text = await response.text();
+  return text || null;
 }
 
 async function request(endpoint, options = {}, isFormData = false) {
@@ -38,6 +76,72 @@ async function request(endpoint, options = {}, isFormData = false) {
   }
 
   const response = await fetch(`${base}${endpoint}`, config);
+
+  // Si es 401 y no es el propio refresh → intentar refrescar
+  const isAuthEndpoint =
+    endpoint.startsWith("/api/auth/") && endpoint !== "/api/auth/me";
+
+  if (response.status === 401 && !isAuthEndpoint) {
+    if (isRefreshing) {
+      await new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject });
+      });
+
+      const retryResponse = await fetch(`${base}${endpoint}`, config);
+
+      if (!retryResponse.ok) {
+        throw new ApiError(
+          `Error ${retryResponse.status}`,
+          retryResponse.status,
+        );
+      }
+
+      return parseResponse(retryResponse);
+    }
+
+    isRefreshing = true;
+
+    try {
+      await refreshSession();
+      processQueue(null, true);
+    } catch (refreshError) {
+      processQueue(refreshError, false);
+
+      sessionStorage.removeItem("authUser");
+
+      isRefreshing = false;
+      
+      if (window.location.pathname !== "/login") {
+        window.location.replace("/login");
+      }
+
+      throw refreshError;
+    }
+
+    isRefreshing = false;
+
+    // Importante: el reintento está fuera del try/catch.
+    const retryResponse = await fetch(`${base}${endpoint}`, config);
+
+    if (!retryResponse.ok) {
+      const contentType = retryResponse.headers.get("content-type") || "";
+
+      const payload = contentType.includes("application/json")
+        ? await retryResponse.json().catch(() => ({}))
+        : await retryResponse.text().catch(() => "");
+
+      const message =
+        (typeof payload === "string" && payload) ||
+        payload?.message ||
+        payload?.error ||
+        `Error ${retryResponse.status}`;
+
+      throw new ApiError(message, retryResponse.status);
+    }
+
+    return parseResponse(retryResponse);
+  }
+
   if (!response.ok) {
     const contentType = response.headers.get("content-type") || "";
     const payload = contentType.includes("application/json")
@@ -51,11 +155,7 @@ async function request(endpoint, options = {}, isFormData = false) {
     throw new ApiError(message, response.status);
   }
 
-  if (response.status === 204) return null;
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) return response.json();
-  const text = await response.text();
-  return text || null;
+  return parseResponse(response);
 }
 
 export const apiClient = {

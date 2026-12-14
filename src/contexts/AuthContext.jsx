@@ -27,7 +27,9 @@ function mapAuthResponse(response) {
     // LoginResponse aún no incluye branchId: BranchContext lo resuelve por otras vías. Si el backend lo agrega, se usa directo.
     branchId: response.branchId || null,
     barberName: response.tenantName || null,
-    membership: PLAN_MAP[String(plan || "").toUpperCase()] || (plan ? String(plan).toLowerCase() : null),
+    membership:
+      PLAN_MAP[String(plan || "").toUpperCase()] ||
+      (plan ? String(plan).toLowerCase() : null),
     barberSlug: response.tenantSlug || null,
     barbershopLogo: response.logoUrl || null,
     // TODO: Telegram se retiró del modelo vigente; reintroducir solo cuando se defina su flujo.
@@ -41,14 +43,40 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const savedUser = sessionStorage.getItem("authUser");
-      if (savedUser) setUser(JSON.parse(savedUser));
-    } catch {
-      sessionStorage.removeItem("authUser");
-    } finally {
-      setIsLoading(false);
-    }
+    let cancelled = false;
+
+    const restoreSession = async () => {
+      try {
+        // El backend determina si la sesión sigue siendo válida.
+        const response = await authApi.me();
+
+        if (cancelled) return;
+
+        const userData = mapAuthResponse(response);
+
+        setUser(userData);
+        sessionStorage.setItem("authUser", JSON.stringify(userData));
+      } catch (error) {
+        if (cancelled) return;
+
+        setUser(null);
+
+        // Si la sesión ya no es válida, eliminamos la caché.
+        if (error.status === 401 || error.status === 403) {
+          sessionStorage.removeItem("authUser");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = (response) => {
@@ -76,11 +104,17 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const value = useMemo(() => ({
-    user, login, updateUser, logout,
-    isAuthenticated: !!user,
-    isLoading,
-  }), [user, isLoading]);
+  const value = useMemo(
+    () => ({
+      user,
+      login,
+      updateUser,
+      logout,
+      isAuthenticated: !!user,
+      isLoading,
+    }),
+    [user, isLoading],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
