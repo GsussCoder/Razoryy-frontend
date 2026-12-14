@@ -5,7 +5,7 @@
       "destination": "https://barbermanagementsystem-backend.onrender.com/api/$1"
     },
     {
-      "source": "/oauth2/(*)",
+      "source": "/oauth2/(.*)",
       "destination": "https://barbermanagementsystem-backend.onrender.com/oauth2/$1"
     },
     {
