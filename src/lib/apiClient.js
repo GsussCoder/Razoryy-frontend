@@ -78,8 +78,7 @@ async function request(endpoint, options = {}, isFormData = false) {
   const response = await fetch(`${base}${endpoint}`, config);
 
   // Si es 401 y no es el propio refresh → intentar refrescar
-  const isAuthEndpoint =
-    endpoint.startsWith("/api/auth/") && endpoint !== "/api/auth/me";
+  const isAuthEndpoint = endpoint.startsWith("/api/auth/");
 
   if (response.status === 401 && !isAuthEndpoint) {
     if (isRefreshing) {
