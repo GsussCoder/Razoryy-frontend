@@ -1,8 +1,7 @@
 import { apiClient } from "../../../lib/apiClient";
+import { ENV } from "../../../config/env";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
-
-export const GOOGLE_AUTH_URL = `${API_URL}/oauth2/authorization/google`;
+export const GOOGLE_AUTH_URL = `${ENV.API_URL}/oauth2/authorization/google`;
 
 export const authApi = {
   login: (email, password) => apiClient.post("/api/auth/login", { email, password }),
