@@ -15,6 +15,9 @@ import { usePayrolls } from "../hooks/usePayrolls";
 import CreatePayrollModal from "../modals/CreatePayrollModal";
 import PayPayrollModal from "../modals/PayPayrollModal";
 import { useBranding } from "../../../../contexts/BrandingContext";
+import { usePageTour } from "../../../../tours/usePageTour";
+import { useBreakpoint } from "../../../../tours/useBreakpoint";
+import { createPayrollTour } from "../../../../tours/steps/payrollTour";
 
 const FILTERS = [
   { id: "PENDING", label: "Pendientes" },
@@ -33,6 +36,9 @@ export default function PayrollPage() {
   const [payTarget, setPayTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const isMobile = useBreakpoint();
+
+  usePageTour("payroll", () => createPayrollTour({ isMobile }));
 
   const rows = useMemo(
     () =>
@@ -156,13 +162,13 @@ export default function PayrollPage() {
         title="Liquidaciones de nómina"
         description="Genera la liquidación de las comisiones de cada empleado y regístrale los pagos."
         action={
-          <PrimaryButton icon={Plus} onClick={() => setShowCreate(true)}>
+          <PrimaryButton id="payroll-create" icon={Plus} onClick={() => setShowCreate(true)}>
             Nueva liquidación
           </PrimaryButton>
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div id="payroll-summary" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Users}
           label="Pendientes"
@@ -187,6 +193,7 @@ export default function PayrollPage() {
       </div>
 
       <div
+        id="payroll-filters"
         role="tablist"
         aria-label="Filtrar por estado"
         className="inline-flex gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5"
@@ -219,21 +226,23 @@ export default function PayrollPage() {
         </p>
       )}
 
-      <DataTable
-        data={rows}
-        columns={columns}
-        itemsPerPage={8}
-        minWidth={860}
-        searchable
-        searchPlaceholder="Buscar por empleado..."
-        searchFields={["employeeName"]}
-        isLoading={isLoading}
-        emptyMessage={
-          filter === "PENDING"
-            ? "No hay liquidaciones pendientes."
-            : "No hay liquidaciones para mostrar."
-        }
-      />
+      <div id="payroll-table">
+        <DataTable
+          data={rows}
+          columns={columns}
+          itemsPerPage={8}
+          minWidth={860}
+          searchable
+          searchPlaceholder="Buscar por empleado..."
+          searchFields={["employeeName"]}
+          isLoading={isLoading}
+          emptyMessage={
+            filter === "PENDING"
+              ? "No hay liquidaciones pendientes."
+              : "No hay liquidaciones para mostrar."
+          }
+        />
+      </div>
 
       <CreatePayrollModal
         isOpen={showCreate}

@@ -96,7 +96,7 @@ export function AppointmentsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div id="appointments-summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           icon={TrendingUp}
           label="Ingresos finalizados"
@@ -132,6 +132,7 @@ export function AppointmentsTab() {
       </div>
 
       <AppointmentFilters
+        id="appointments-filters"
         statusFilter={statusFilter}
         onStatusChange={setStatusFilter}
         counts={summary.counts}

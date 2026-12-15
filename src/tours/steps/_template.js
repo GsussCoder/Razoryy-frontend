@@ -10,9 +10,9 @@
  *    `#metrics-summary-grid`, `#quick-actions-panel` en AdminOverview.jsx).
  * 3. En ese mismo componente:
  *
- *      import { usePageTour } from "../../tours/usePageTour";
- *      import { useBreakpoint } from "../../tours/useBreakpoint";
- *      import { createMiPanelTour } from "../../tours/steps/miPanelTour";
+ *      import { usePageTour } from "../usePageTour";
+ *      import { useBreakpoint } from "../useBreakpoint";
+ *      import { createMiPanelTour } from "./miPanelTour";
  *      import { useAuth } from "../../contexts/AuthContext";
  *
  *      const { user } = useAuth();

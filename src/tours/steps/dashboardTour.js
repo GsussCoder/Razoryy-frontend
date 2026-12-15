@@ -1,48 +1,25 @@
-/**
- * id de registro: "dashboard" (coincide con la ruta /dashboard).
- * Se usa en AdminOverview.jsx y EmployeeOverview.jsx con:
- *   usePageTour("dashboard", () => createDashboardTour({ role, isMobile }))
- *
- * Cada bloque valida que el elemento exista en el DOM antes de agregarlo:
- * así el mismo tour sirve para admin y employee aunque no compartan
- * exactamente los mismos widgets (ej. el admin tiene caja registradora,
- * el employee no).
- */
-export function createDashboardTour({ role, isMobile }) {
+export function createDashboardTour({ isMobile }) {
   const steps = [];
 
-  if (
-    (role === "admin" || role === "superadmin") &&
-    document.querySelector("#cash-box-banner")
-  ) {
+  if (document.querySelector("#cash-box-banner")) {
     steps.push({
       element: "#cash-box-banner",
       popover: {
-        title: "💰 Atajo de apertura y cierre de caja",
+        title: "💰 Estado de la caja",
         description:
-          "Abre tu caja del día aquí para habilitar el registro de entradas y salidas de tu local.",
+          "Aquí ves si la caja de tu sucursal está abierta. Sin una caja abierta no se pueden registrar cobros ni gastos. Puedes abrirla o cerrarla desde aquí si tienes permiso.",
         side: "bottom",
       },
     });
   }
 
-  if ((role === "admin") && document.querySelector("#metrics-summary-grid")) {
+  if (document.querySelector("#metrics-summary-grid")) {
     steps.push({
       element: "#metrics-summary-grid",
       popover: {
         title: "📊 Resumen del día",
         description:
-          "Aquí ves de un vistazo citas pendientes, cortes realizados, tu equipo activo y ingresos de la caja actual.",
-        side: "bottom",
-      },
-    });
-  } else {
-    steps.push({
-      element: "#metrics-summary-grid",
-      popover: {
-        title: "📊 Resumen del día",
-        description:
-          "Aquí ves de un vistazo tus citas pendientes, cortes realizados y tus ingresos del día",
+          "Cifras en vivo del turno: lo cobrado (efectivo + transferencias), los gastos en efectivo, el efectivo esperado en el cajón y las citas del día. Usa el botón de actualizar para traer los datos más recientes.",
         side: "bottom",
       },
     });
@@ -53,15 +30,12 @@ export function createDashboardTour({ role, isMobile }) {
       element: "#quick-actions-panel",
       popover: {
         title: "⚡ Accesos rápidos",
-        // TODO: ajustar copy.
         description:
-          "Aquí tendrás un atajo a las secciones principales y más usadas del sistema.",
+          "Atajos a las acciones que más vas a usar: cobrar (POS), ver la agenda, abrir cajas o consultar pagos. Cada botón respeta los permisos de tu cuenta.",
         side: isMobile ? "bottom" : "left",
       },
     });
   }
 
-  // Si ningún elemento existe todavía (ej. la página aún no terminó de
-  // montar sus widgets condicionados por permisos), no lanzamos un tour vacío.
   return steps;
 }

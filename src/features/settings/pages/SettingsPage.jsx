@@ -60,6 +60,7 @@ export default function SettingsPage() {
 
       {/* Navegación por pestañas */}
       <div
+        id="settings-tabs"
         role="tablist"
         aria-label="Secciones de configuración"
         className="flex w-full gap-1.5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5 sm:inline-flex sm:w-auto sm:max-w-full"

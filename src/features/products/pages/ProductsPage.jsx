@@ -281,17 +281,36 @@ export default function ProductsPage() {
         description="Administra el catálogo global y controla el stock disponible por sucursal."
         action={
           <div className="flex items-center gap-2.5">
+            <select
+              id="products-branch-selector"
+              value={activeBranchId ?? ""}
+              onChange={(e) => setSelectedBranchId(e.target.value || null)}
+              aria-label="Seleccionar sucursal"
+              className="cursor-pointer rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none"
+            >
+              {activeBranches.map((b) => (
+                <option key={b.id} value={b.id} className="bg-slate-900">
+                  {b.name}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               onClick={refetchAll}
               disabled={isLoading}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+              />
               <span className="hidden sm:inline">Actualizar</span>
             </button>
             {canManage && (
-              <PrimaryButton id="new-product-button" icon={Plus} onClick={handleCreate}>
+              <PrimaryButton
+                id="new-product-button"
+                icon={Plus}
+                onClick={handleCreate}
+              >
                 Nuevo producto
               </PrimaryButton>
             )}
@@ -299,8 +318,11 @@ export default function ProductsPage() {
         }
       />
 
-            {/* Tarjetas Bento KPI */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {/* Tarjetas Bento KPI */}
+      <div
+        id="products-kpi-grid"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+      >
         <SummaryCard
           icon={Package}
           label="Productos activos"

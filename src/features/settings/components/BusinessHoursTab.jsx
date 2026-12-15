@@ -15,7 +15,7 @@ const timeInputClass =
 
 function BusinessHoursSkeleton() {
   return (
-    <div className="space-y-3">
+    <div id="business-hours-content" className="space-y-3">
       {Array.from({ length: 7 }).map((_, idx) => (
         <div
           key={idx}

@@ -44,7 +44,7 @@ export function ChangePasswordForm() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+    <div id="change-password-form" className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
       <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-white">
         <Lock className="h-5 w-5 text-slate-400" />
         Cambiar contraseña

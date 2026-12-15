@@ -132,6 +132,7 @@ export default function PaymentsPage() {
       />
 
       <div
+        id="payments-status-filters"
         role="tablist"
         aria-label="Filtrar por estado"
         className="inline-flex gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5"
@@ -158,6 +159,7 @@ export default function PaymentsPage() {
       </div>
 
       <DataTable
+        id="payments-table"
         data={rows}
         columns={columns}
         itemsPerPage={8}

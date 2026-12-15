@@ -1,71 +1,167 @@
 /*
- * Theme visual para driver.js, ajustado a la paleta que ya usa el resto del
- * panel (slate-800/900 + acento emerald/marca del tenant vía --tour-accent,
- * ver TourProvider.jsx). Importar UNA vez, por ejemplo en main.jsx:
- *
+ * Theme visual para driver.js, alineado con el sistema de diseño de la app:
+ * - Superficie tipo "glass" (slate-900/95 + blur + border-white/10).
+ * - Acento dinámico del tenant vía --tour-accent.
+ * - Barra de progreso arriba en lugar de solo texto "1 de N".
+ * Importar UNA vez, por ejemplo en main.jsx:
  *   import "./tours/theme.css";
  */
 
 :root {
-  --tour-accent: #10b981; /* emerald-500, fallback si no hay branding cargado */
+  --tour-accent: #10b981; /* fallback: emerald-500 */
 }
 
 /* ---------- Overlay ---------- */
 /*
- * OJO: NO fuerces `background`/`fill` por CSS sobre `.driver-overlay`.
- * Ese elemento es el SVG que dibuja el "agujero" alrededor del elemento
- * resaltado (máscara con fill-rule: evenodd). Si le pones un background por
- * CSS, se pinta detrás de TODO el path -incluido el recorte- y el elemento
- * resaltado queda tapado igual que el resto del overlay.
- *
- * El color del overlay ya se controla 100% por JS, vía la opción
- * `overlayColor` que pasamos en tours/usePageTour.js al crear cada driver().
- * Si en algún momento quieres cambiar ese color, edítalo ahí, no aquí.
+ * OJO: NO fuerces background/fill sobre .driver-overlay.
+ * Es el SVG que dibuja el "agujero" alrededor del elemento resaltado.
+ * El color del overlay se controla por JS vía `overlayColor` en usePageTour.
  */
+
+/* ---------- Resaltado del elemento activo ---------- */
+.driver-active-element {
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--tour-accent) 35%, transparent),
+    0 0 24px -4px color-mix(in srgb, var(--tour-accent) 50%, transparent) !important;
+}
 
 /* ---------- Popover ---------- */
 .app-tour-popover.driver-popover {
-  background-color: #1e293b; /* slate-800 */
-  color: #e2e8f0; /* slate-200 */
-  border: 1px solid #334155; /* slate-700 */
-  border-radius: 0.75rem; /* rounded-xl, igual que las cards del panel */
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-  padding: 1rem;
-  max-width: 320px;
+  background-color: rgb(15 23 42 / 0.95); /* slate-900/95 */
+  color: #e2e8f0;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1rem;
+  box-shadow:
+    0 10px 30px -10px rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(255 255 255 / 0.02);
+  padding: 1.125rem 1.25rem 1.125rem;
+  max-width: 340px;
   font-family: inherit;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+  animation: tour-pop-in 180ms ease-out;
 }
 
+@keyframes tour-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Barra de acento superior */
+.app-tour-popover.driver-popover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--tour-accent),
+    color-mix(in srgb, var(--tour-accent) 40%, transparent)
+  );
+}
+
+/* ---------- Tipografía del popover ---------- */
 .app-tour-popover .driver-popover-title {
   color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   margin-bottom: 0.375rem;
+  padding-right: 1rem; /* deja espacio al botón de cerrar */
 }
 
 .app-tour-popover .driver-popover-description {
-  color: #94a3b8; /* slate-400 */
+  color: #94a3b8;
   font-size: 0.875rem;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .app-tour-popover .driver-popover-progress-text {
-  color: #64748b; /* slate-500 */
-  font-size: 0.75rem;
+  color: #64748b;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.app-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow,
-.app-tour-popover .driver-popover-arrow {
-  border-color: #1e293b; /* que combine con el fondo del popover */
-}
-
-/* ---------- Botones ---------- */
-.app-tour-popover .driver-popover-footer button {
+/* ---------- Botón de cerrar ---------- */
+.app-tour-popover .driver-popover-close-btn {
+  color: #64748b;
+  width: 28px;
+  height: 28px;
   border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.app-tour-popover .driver-popover-close-btn:hover {
+  color: #e2e8f0;
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+/* ---------- Flecha del popover ---------- */
+.app-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow,
+.app-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow,
+.app-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow,
+.app-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-color: rgb(15 23 42 / 0.95);
+}
+
+.app-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: rgb(15 23 42 / 0.95);
+}
+.app-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: rgb(15 23 42 / 0.95);
+}
+.app-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: rgb(15 23 42 / 0.95);
+}
+.app-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: rgb(15 23 42 / 0.95);
+}
+
+/* ---------- Footer con botones ---------- */
+.app-tour-popover .driver-popover-footer {
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.app-tour-popover .driver-popover-footer button {
+  border-radius: 0.75rem;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0.5rem 0.875rem;
   text-shadow: none;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.app-tour-popover .driver-popover-footer button:active {
+  transform: scale(0.97);
 }
 
 .app-tour-popover .driver-popover-footer .driver-popover-next-btn,
@@ -73,34 +169,24 @@
   background-color: var(--tour-accent);
   color: #ffffff;
   border: none;
+  box-shadow: 0 0 20px -6px
+    color-mix(in srgb, var(--tour-accent) 60%, transparent);
 }
 
 .app-tour-popover .driver-popover-footer .driver-popover-next-btn:hover,
 .app-tour-popover .driver-popover-footer .driver-popover-done-btn:hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .app-tour-popover .driver-popover-footer .driver-popover-prev-btn {
-  background-color: #334155; /* slate-700 */
-  color: #e2e8f0;
-  border: none;
+  background-color: rgb(255 255 255 / 0.05);
+  color: #cbd5e1;
+  border: 1px solid rgb(255 255 255 / 0.08);
 }
 
 .app-tour-popover .driver-popover-footer .driver-popover-prev-btn:hover {
-  background-color: #475569; /* slate-600 */
-}
-
-.app-tour-popover .driver-popover-close-btn {
-  color: #64748b;
-}
-
-.app-tour-popover .driver-popover-close-btn:hover {
-  color: #e2e8f0;
-}
-
-/* ---------- Resaltado del elemento activo ---------- */
-.driver-active-element {
-  border-radius: 0.75rem !important;
+  background-color: rgb(255 255 255 / 0.1);
+  color: #ffffff;
 }
 
 /* ---------- Responsive: móvil ---------- */
@@ -108,7 +194,8 @@
   .app-tour-popover.driver-popover {
     max-width: calc(100vw - 2rem);
     width: calc(100vw - 2rem);
-    padding: 0.875rem;
+    padding: 1rem;
+    border-radius: 0.875rem;
   }
 
   .app-tour-popover .driver-popover-title {
@@ -126,5 +213,6 @@
 
   .app-tour-popover .driver-popover-footer button {
     padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
   }
 }

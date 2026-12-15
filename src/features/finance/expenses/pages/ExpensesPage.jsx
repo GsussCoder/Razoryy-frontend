@@ -56,6 +56,7 @@ export default function ExpensesPage() {
           <div className="flex flex-wrap items-center gap-2">
             <BranchSelector />
             <PrimaryButton
+              id="new-expense-button"
               onClick={() => setIsModalOpen(true)}
               className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-sm font-medium text-indigo-200 transition-colors hover:bg-indigo-500/20"
             >
@@ -67,7 +68,7 @@ export default function ExpensesPage() {
       />
 
       {/* Pestañas de Filtrado */}
-      <div className="flex border-b border-slate-800 gap-6">
+      <div id="expenses-tabs" className="flex border-b border-slate-800 gap-6">
         <button
           onClick={() => setActiveTab("GENERAL")}
           className={`pb-3 text-sm font-medium flex items-center gap-2 transition-colors border-b-2 cursor-pointer ${
@@ -94,8 +95,14 @@ export default function ExpensesPage() {
       </div>
 
       {activeTab === "PAYROLL" && (
-        <div className="flex flex-col gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-4 text-sm text-indigo-100 sm:flex-row sm:items-center sm:justify-between">
-          <p>Estos son los pagos de nómina ya realizados. Para pagar a un empleado, genera su liquidación y regístrale el pago.</p>
+        <div
+          id="expenses-payroll-banner"
+          className="flex flex-col gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-4 text-sm text-indigo-100 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p>
+            Estos son los pagos de nómina ya realizados. Para pagar a un
+            empleado, genera su liquidación y regístrale el pago.
+          </p>
           <button
             onClick={() => navigate("/payroll")}
             className="shrink-0 cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500"
@@ -114,6 +121,7 @@ export default function ExpensesPage() {
 
       {/* Tabla Paginada de Lado del Servidor */}
       <DataTable
+        id="expenses-table"
         serverSide={true}
         data={expenses}
         columns={columns}

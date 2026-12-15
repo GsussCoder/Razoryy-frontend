@@ -23,9 +23,11 @@ import ServiceFormModal from "../modals/ServiceFormModal";
 import ConfirmDeleteModal from "../../../shared/components/modals/ConfirmDeleteModal";
 import SummaryCard from "../../../shared/components/ui/SummaryCard";
 import { formatCurrency } from "../../../lib/format";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export default function ServicesPage() {
   const { can } = usePermissions();
+  const { user } = useAuth();
   const { branding } = useBranding();
   const { data = [], isLoading, refetch, deleteService } = useServices();
 
@@ -38,7 +40,7 @@ export default function ServicesPage() {
   const canManage = can(FEATURES.MANAGE_SERVICES);
   const primaryColor = branding?.primaryColor || "#4f46e5";
 
-  usePageTour("services", () => createServicesTour({ isMobile }));
+  usePageTour("services", () => createServicesTour({ isMobile, canManage, role: user?.role, }));
 
   const handleCreate = () => {
     setServiceToEdit(null);
@@ -196,11 +198,17 @@ export default function ServicesPage() {
               disabled={isLoading}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+              />
               <span className="hidden sm:inline">Actualizar</span>
             </button>
             {canManage && (
-              <PrimaryButton id="new-service-button" icon={Plus} onClick={handleCreate}>
+              <PrimaryButton
+                id="new-service-button"
+                icon={Plus}
+                onClick={handleCreate}
+              >
                 Nuevo servicio
               </PrimaryButton>
             )}
@@ -208,7 +216,7 @@ export default function ServicesPage() {
         }
       />
 
-            {/* Tarjetas Bento KPI */}
+      {/* Tarjetas Bento KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Scissors}
@@ -236,19 +244,21 @@ export default function ServicesPage() {
       </div>
 
       {/* Tabla */}
-      <DataTable
-        id="services-data-table"
-        data={data}
-        columns={columns}
-        itemsPerPage={6}
-        isLoading={isLoading}
-        searchable={true}
-        searchPlaceholder="Buscar por servicio, descripción o sucursal..."
-        searchFields={["nameService", "description", "branch.name"]}
-        emptyMessage={
-          isLoading ? "Cargando servicios..." : "No hay servicios registrados"
-        }
-      />
+      <div id="services-table">
+        <DataTable
+          id="services-data-table"
+          data={data}
+          columns={columns}
+          itemsPerPage={6}
+          isLoading={isLoading}
+          searchable={true}
+          searchPlaceholder="Buscar por servicio, descripción o sucursal..."
+          searchFields={["nameService", "description", "branch.name"]}
+          emptyMessage={
+            isLoading ? "Cargando servicios..." : "No hay servicios registrados"
+          }
+        />
+      </div>
 
       <ServiceFormModal
         isOpen={showFormModal}

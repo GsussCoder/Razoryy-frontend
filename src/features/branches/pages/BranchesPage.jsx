@@ -16,6 +16,9 @@ import { useBranches } from "../hooks/useBranches";
 import BranchCard from "../components/BranchCard";
 import SummaryCard from "../../../shared/components/ui/SummaryCard";
 import { BranchCreateModal } from "../modals/BranchCreateModal";
+import { usePageTour } from "../../../tours/usePageTour";
+import { useBreakpoint } from "../../../tours/useBreakpoint";
+import { createBranchesTour } from "../../../tours/steps/branchesTour";
 
 export default function BranchesPage() {
   const { branding } = useBranding();
@@ -27,6 +30,10 @@ export default function BranchesPage() {
     refetch,
     changeState,
   } = useBranches();
+
+  const isMobile = useBreakpoint();
+
+  usePageTour("branches", () => createBranchesTour({ isMobile }),);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -129,7 +136,7 @@ export default function BranchesPage() {
       </div>
 
       {/* Barra de búsqueda y filtros (sin doble caja) */}
-      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+      <div id="branches-filters" className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full sm:w-80">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
@@ -201,7 +208,7 @@ export default function BranchesPage() {
 
       {/* Grid de sucursales */}
       {isLoading && branches.length === 0 ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div id="branches-table" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
             <div
               key={item}

@@ -60,7 +60,7 @@ export default function EmployeesPage() {
   const primaryColor = branding?.primaryColor || "#4f46e5";
 
   usePageTour("employees", () =>
-    createEmployeesTour({ role: user?.role, isMobile }),
+    createEmployeesTour({ role: user?.role, isMobile, canManage }),
   );
 
   const handleEdit = (employee) => {
@@ -86,9 +86,7 @@ export default function EmployeesPage() {
 
         return (
           <div className="flex min-w-44 items-center gap-3">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-sm font-bold text-slate-300"
-            >
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-sm font-bold text-slate-300">
               {initial}
             </div>
 
@@ -222,11 +220,17 @@ export default function EmployeesPage() {
               disabled={isLoading}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+              />
               <span className="hidden sm:inline">Actualizar</span>
             </button>
             {canManage && (
-              <PrimaryButton id="new-employee-button" icon={Plus} onClick={() => setShowFormModal(true)}>
+              <PrimaryButton
+                id="new-employee-button"
+                icon={Plus}
+                onClick={() => setShowFormModal(true)}
+              >
                 Agregar empleado
               </PrimaryButton>
             )}
@@ -234,7 +238,7 @@ export default function EmployeesPage() {
         }
       />
 
-            {/* Tarjetas Bento KPI */}
+      {/* Tarjetas Bento KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Users}
@@ -287,28 +291,28 @@ export default function EmployeesPage() {
       )}
 
       {/* Tabla */}
-      <DataTable
-        id="employees-data-table"
-        data={data}
-        columns={columns}
-        itemsPerPage={6}
-        isLoading={isLoading}
-        searchable={true}
-        searchPlaceholder="Buscar por nombre, correo, sucursal o cargo..."
-        searchFields={[
-          "name",
-          "lastname",
-          "email",
-          "phoneNumber",
-          "role",
-          "branch.name",
-        ]}
-        emptyMessage={
-          isLoading
-            ? "Cargando empleados..."
-            : "No hay empleados registrados"
-        }
-      />
+      <div id="employees-table">
+        <DataTable
+          id="employees-data-table"
+          data={data}
+          columns={columns}
+          itemsPerPage={6}
+          isLoading={isLoading}
+          searchable={true}
+          searchPlaceholder="Buscar por nombre, correo, sucursal o cargo..."
+          searchFields={[
+            "name",
+            "lastname",
+            "email",
+            "phoneNumber",
+            "role",
+            "branch.name",
+          ]}
+          emptyMessage={
+            isLoading ? "Cargando empleados..." : "No hay empleados registrados"
+          }
+        />
+      </div>
 
       <EmployeeFormModal
         isOpen={showFormModal}

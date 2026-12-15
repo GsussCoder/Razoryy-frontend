@@ -105,7 +105,7 @@ export default function ScheduleCalendarPage() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div id="agenda-kpi-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           icon={Calendar}
           label="Citas esta semana"
@@ -137,7 +137,7 @@ export default function ScheduleCalendarPage() {
       </div>
 
       {/* Toolbar semanal */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+      <div id="week-navigator" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -195,7 +195,7 @@ export default function ScheduleCalendarPage() {
         </div>
 
         {user?.barberSlug && (
-          <div className="flex items-center gap-2">
+          <div id="public-booking-link" className="flex items-center gap-2">
             <span className="hidden text-xs text-slate-500 sm:inline">
               Link público:
             </span>

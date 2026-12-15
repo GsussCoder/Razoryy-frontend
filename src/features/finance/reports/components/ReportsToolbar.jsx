@@ -58,7 +58,7 @@ export default function ReportsToolbar({
         </label>
       )}
 
-      <div className="flex-1 rounded-xl border border-slate-800 bg-slate-900/70 p-2 backdrop-blur-xl sm:px-3 sm:py-1.5 md:flex-none">
+      <div id="reports-date-filters" className="flex-1 rounded-xl border border-slate-800 bg-slate-900/70 p-2 backdrop-blur-xl sm:px-3 sm:py-1.5 md:flex-none">
         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-400 sm:hidden">
           <Calendar className="h-3.5 w-3.5 shrink-0" />
           <span>Rango de fechas:</span>

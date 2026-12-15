@@ -14,7 +14,7 @@ export default function CalendarGrid({
   const nowHour = `${String(now.getHours()).padStart(2, "0")}:00`;
 
   return (
-    <div className="hidden overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 md:block">
+    <div id="calendar-grid" className="hidden overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 md:block">
       {/* Header de días */}
       <div className="grid grid-cols-8 border-b border-slate-800 bg-slate-950/40">
         <div className="flex items-center justify-center border-r border-slate-800/60 p-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">

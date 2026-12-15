@@ -42,7 +42,6 @@ export default function ReportsPage() {
   const primaryColor = branding?.primaryColor || "#4f46e5";
   const { branchId: activeBranchId, branches } = useBranch();
   const isMobile = useBreakpoint();
-  usePageTour("reports", () => createReportsTour({ isMobile }));
 
   const today = toLocalDateKey();
   const firstDayOfMonth = toLocalDateKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -55,6 +54,9 @@ export default function ReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const activeTab = TABS.some((t) => t.id === requestedTab) ? requestedTab : "summary";
+
+  usePageTour("reports", () => createReportsTour({ isMobile, activeTab }));
+
   const tabConfig = TABS.find((t) => t.id === activeTab);
   const selectTab = (id) => setSearchParams({ tab: id }, { replace: true });
 
@@ -103,6 +105,7 @@ export default function ReportsPage() {
       )}
 
       <div
+        id="reports-tabs"
         role="tablist"
         aria-label="Secciones de reportes"
         className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5 backdrop-blur-xl"
@@ -129,7 +132,7 @@ export default function ReportsPage() {
         })}
       </div>
 
-      <div>
+      <div id="reports-active-view">
         {activeTab === "summary" && (
           <PeriodSummary balance={balance} revenue={revenue} expenses={expenses} barbers={barbers} isLoading={isLoading} />
         )}

@@ -46,7 +46,7 @@ export default function CalendarMobileView({
   );
 
   return (
-    <div className="space-y-3 md:hidden">
+    <div id="calendar-mobile-view" className="space-y-3 md:hidden">
       {/* Selector de días */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
         {weekDays.map((day, idx) => {

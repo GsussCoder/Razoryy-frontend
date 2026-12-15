@@ -20,7 +20,7 @@ export default function ServicePicker({ services, employees, canAttribute, curre
   const blocked = canAttribute && !employee;
 
   return (
-    <div className="space-y-4">
+    <div id="pos-service-picker" className="space-y-4">
       {canAttribute ? (
         <div>
           <label htmlFor="pos-employee" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">

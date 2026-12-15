@@ -43,7 +43,7 @@ export default function CashBoxStatusBanner({
           </div>
         </div>
         {canOperate && (
-          <PrimaryButton className="shrink-0" onClick={onOpen}>
+          <PrimaryButton id="open-box-button" className="shrink-0" onClick={onOpen}>
             Abrir caja
           </PrimaryButton>
         )}

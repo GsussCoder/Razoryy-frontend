@@ -2,6 +2,7 @@ import { PERIOD_OPTIONS } from "../../utils/appointmentFormatters.js";
 import { STATUS_FILTER_TABS } from "../../utils/statusConfig.js";
 
 export function AppointmentFilters({
+  id,
   statusFilter,
   onStatusChange,
   counts,
@@ -13,7 +14,7 @@ export function AppointmentFilters({
   primaryColor = "#4f46e5",
 }) {
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div id={id} className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div
         role="tablist"
         aria-label="Filtrar citas por estado"

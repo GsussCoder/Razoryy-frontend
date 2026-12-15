@@ -6,9 +6,16 @@ import PageHeader from "../../../../shared/components/ui/PageHeader";
 import SummaryCard from "../../../../shared/components/ui/SummaryCard";
 import PayrollStatusBadge from "../components/PayrollStatusBadge";
 import { useMyPayrolls } from "../hooks/useMyPayrolls";
+import { usePageTour } from "../../../../tours/usePageTour";
+import { useBreakpoint } from "../../../../tours/useBreakpoint";
+import { createMyPayrollTour } from "../../../../tours/steps/myPayrollTour";
 
 export default function MyPayrollPage() {
   const { data, isLoading, error } = useMyPayrolls();
+  const isMobile = useBreakpoint();
+
+  usePageTour("my-payroll", () => createMyPayrollTour({ isMobile }));
+
   const rows = useMemo(() => [...data].sort((a, b) => (b.periodEnd || "").localeCompare(a.periodEnd || "")), [data]);
   const totals = useMemo(
     () => ({
@@ -40,20 +47,22 @@ export default function MyPayrollPage() {
         title="Mis liquidaciones"
         description="Resumen de tus comisiones liquidadas y lo que ya te han pagado."
       />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div id="my-payroll-summary" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard icon={Coins} label="Total liquidado" value={formatCurrency(totals.earned)} subtitle="Comisiones liquidadas" color="indigo" />
         <SummaryCard icon={Banknote} label="Ya recibido" value={formatCurrency(totals.paid)} subtitle="Pagos que te han hecho" color="emerald" />
         <SummaryCard icon={Wallet} label="Por recibir" value={formatCurrency(totals.balance)} subtitle="Saldo pendiente de pago" color="amber" />
       </div>
       {error && <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">{error}</p>}
-      <DataTable
-        data={rows}
-        columns={columns}
-        itemsPerPage={8}
-        minWidth={720}
-        isLoading={isLoading}
-        emptyMessage="Todavía no tienes liquidaciones."
-      />
+      <div id="my-payroll-table">
+        <DataTable
+          data={rows}
+          columns={columns}
+          itemsPerPage={8}
+          minWidth={720}
+          isLoading={isLoading}
+          emptyMessage="Todavía no tienes liquidaciones."
+        />
+      </div>
     </section>
   );
 }

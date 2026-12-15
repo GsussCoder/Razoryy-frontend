@@ -164,7 +164,7 @@ export default function MyPaymentsPage() {
         description="Todos los servicios que has realizado, de citas y sueltos, con tu comisión."
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div id="my-payments-kpi-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           icon={Scissors}
           label="Servicios realizados"
@@ -189,6 +189,7 @@ export default function MyPaymentsPage() {
       </div>
 
       <div
+        id="my-payments-source-filters"
         role="tablist"
         aria-label="Filtrar por tipo"
         className="inline-flex gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5"
@@ -215,6 +216,7 @@ export default function MyPaymentsPage() {
       </div>
 
       <DataTable
+        id="my-payments-table"
         data={rows}
         columns={columns}
         itemsPerPage={8}

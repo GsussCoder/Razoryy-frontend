@@ -51,7 +51,7 @@ export default function AppointmentCharge({ branchId, onCharged }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section className="space-y-3">
+      <section id="pos-appointment-list" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-400">
             <input type="checkbox" checked={showOtherDays} onChange={(e) => setShowOtherDays(e.target.checked)} className="accent-indigo-500 rounded border-slate-700" />
@@ -114,7 +114,7 @@ export default function AppointmentCharge({ branchId, onCharged }) {
         )}
       </section>
       
-      <aside className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 lg:sticky lg:top-4 lg:self-start shadow-xl">
+      <aside id="pos-appointment-checkout" className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 lg:sticky lg:top-4 lg:self-start shadow-xl">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Cobro de cita</h2>
         {!selected ? (
           <p className="py-8 text-center text-sm text-slate-500">Selecciona una cita de la lista para cobrarla.</p>

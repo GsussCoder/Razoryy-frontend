@@ -34,6 +34,7 @@ export function RestartTourCard() {
         Puedes volver a ver el recorrido guiado del panel cuando quieras.
       </p>
       <button
+        id="restart-tour-button"
         type="button"
         onClick={handleRestartTour}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-800"

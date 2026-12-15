@@ -17,7 +17,7 @@ export default function TicketPanel({
   const primaryColor = branding?.primaryColor || "#4f46e5";
 
   return (
-    <aside className="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/70 p-4 shadow-xl">
+    <aside id="pos-ticket-panel" className="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/70 p-4 shadow-xl">
       <div className="mb-3 flex items-center gap-2 border-b border-slate-800 pb-3">
         <ShoppingCart className="h-5 w-5 text-slate-400" />
         <h2 className="text-sm font-semibold text-white">Ticket Actual</h2>
@@ -71,12 +71,19 @@ export default function TicketPanel({
       </ul>
 
       <div className="mt-4 space-y-4 border-t border-slate-800 pt-4">
-        <PaymentMethodSelector value={method} onChange={onMethodChange} disabled={disabled} />
+        <div id="pos-payment-method">
+          <PaymentMethodSelector
+            value={method}
+            onChange={onMethodChange}
+            disabled={disabled}
+          />
+        </div>
         <div className="flex items-end justify-between rounded-xl border border-slate-800 bg-slate-950/40 p-3">
           <span className="text-sm font-medium text-slate-400">Total a cobrar</span>
           <span className="text-2xl font-bold tabular-nums text-white">{formatCurrency(total)}</span>
         </div>
         <button
+          id="pos-charge-button"
           type="button"
           disabled={disabled || lines.length === 0}
           onClick={onCharge}

@@ -19,7 +19,12 @@ import { TourStorage } from "./storage";
  *   falta si `id` puede cambiar dinámicamente (normalmente no aplica).
  */
 export function usePageTour(id, createSteps, options = {}) {
-  const { onDestroyed: extraOnDestroyed, version = 1, page = id, deps = [] } = options;
+  const {
+    onDestroyed: extraOnDestroyed,
+    version = 1,
+    page = id,
+    deps = [],
+  } = options;
 
   const createStepsRef = useRef(createSteps);
   createStepsRef.current = createSteps;
@@ -39,7 +44,8 @@ export function usePageTour(id, createSteps, options = {}) {
         smoothScroll: true,
         stagePadding: 6,
         popoverClass: "app-tour-popover",
-        overlayColor: "rgba(2, 6, 23, 0.75)",
+        overlayColor: "rgba(2, 6, 23, 0.85)", // ← más oscuro
+        disableActiveInteraction: true, // ← usuario no puede clickear el elemento resaltado durante el tour
         nextBtnText: "Siguiente",
         prevBtnText: "Atrás",
         doneBtnText: "Finalizar",

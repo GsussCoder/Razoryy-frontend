@@ -22,6 +22,9 @@ import AppointmentCharge from "../components/AppointmentCharge";
 import TicketPanel from "../components/TicketPanel";
 import ChargeConfirmModal from "../modals/ChargeConfirmModal";
 import { useBranding } from "../../../contexts/BrandingContext";
+import { usePageTour } from "../../../tours/usePageTour";
+import { useBreakpoint } from "../../../tours/useBreakpoint";
+import { createPosTour } from "../../../tours/steps/posTour";
 
 export default function PosPage() {
   const { user } = useAuth();
@@ -29,6 +32,7 @@ export default function PosPage() {
   const { showSuccess, showError } = useToast();
   const { branding } = useBranding();
   const primaryColor = branding?.primaryColor || "#4f46e5";
+  const isMobile = useBreakpoint();
 
   const { branchId, branch, catalog, needsBranchSelection, isResolving } =
     useBranch();
@@ -86,6 +90,8 @@ export default function PosPage() {
     return live.hasOpenBox ? "open" : "closed";
   })();
 
+  usePageTour("pos", () =>createPosTour({ isMobile, gateState, mode, canCharge, canAttribute,}));
+
   const handleOpen = async (openingCash) => {
     await openBox({ branchId, openingCash });
     live.refetch();
@@ -133,28 +139,33 @@ export default function PosPage() {
         action={<BranchSelector />}
       />
 
-      <CashBoxStatusBanner
-        stats={live.stats}
-        isReady={live.isReady || gateState === "no-branch"}
-        canOperate={false}
-        error={live.error}
-        updatedAt={live.updatedAt}
-        isRefreshing={live.isRefreshing}
-        onRefresh={live.refetch}
-        onOpen={() => setShowOpen(true)}
-      />
+      <div id="pos-cashbox-status">
+        <CashBoxStatusBanner
+          stats={live.stats}
+          isReady={live.isReady || gateState === "no-branch"}
+          canOperate={false}
+          error={live.error}
+          updatedAt={live.updatedAt}
+          isRefreshing={live.isRefreshing}
+          onRefresh={live.refetch}
+          onOpen={() => setShowOpen(true)}
+        />
+      </div>
 
       {gateState !== "open" ? (
-        <CashBoxGate
-          state={gateState}
-          canOperate={canOperate && Boolean(branchId)}
-          onOpen={() => setShowOpen(true)}
-          error={live.error}
-        />
+        <div id="pos-cashbox-gate">
+          <CashBoxGate
+            state={gateState}
+            canOperate={canOperate && Boolean(branchId)}
+            onOpen={() => setShowOpen(true)}
+            error={live.error}
+          />
+        </div>
       ) : (
         <>
           {/* Pestañas */}
           <div
+            id="pos-modes"
             role="tablist"
             aria-label="Tipo de cobro"
             className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/70 p-1.5"

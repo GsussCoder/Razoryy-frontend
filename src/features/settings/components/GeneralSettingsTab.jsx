@@ -133,6 +133,7 @@ export function GeneralSettingsTab() {
     <div className="space-y-6">
       {/* Nombre del negocio */}
       <form
+        id="business-name-form"
         onSubmit={handleSaveName}
         className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6"
       >
@@ -209,7 +210,7 @@ export function GeneralSettingsTab() {
 
       {/* Logo - solo para planes con BRAND_SETTINGS */}
       {can(FEATURES.BRAND_SETTINGS) && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+        <div id="logo-upload-section" className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
           <div className="mb-4 flex items-start gap-3">
             <div
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
@@ -297,7 +298,7 @@ export function GeneralSettingsTab() {
       )}
 
       {/* Membresía (solo lectura) */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+      <div id="membership-card" className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
         <div className="mb-4 flex items-start gap-3">
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
