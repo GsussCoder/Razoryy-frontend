@@ -74,7 +74,7 @@ export default function ReportsToolbar({
         </div>
       </div>
 
-      <PrimaryButton onClick={onRefresh} icon={RefreshCw} className="!px-3 !py-2.5">
+      <PrimaryButton onClick={onRefresh} icon={RefreshCw} className="px-3! py-2.5!">
         <span className="sr-only">Recargar datos</span>
       </PrimaryButton>
     </div>

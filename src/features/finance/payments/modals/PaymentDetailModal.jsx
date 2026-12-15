@@ -120,7 +120,7 @@ export default function PaymentDetailModal({ paymentId, onClose }) {
 
           {/* Bloque de anulación */}
           {detail.status === "VOIDED" && (
-            <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/[0.05] p-4">
+            <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/5 p-4">
               <Ban className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
               <div>
                 <p className="text-xs font-semibold text-rose-300">

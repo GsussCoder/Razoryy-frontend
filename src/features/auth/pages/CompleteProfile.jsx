@@ -11,6 +11,7 @@ import ProgressBar from "../components/ProgressBar";
 import MembershipPlanSelector from "../components/MembershipPlanSelector";
 import LocationInput from "../components/LocationInput";
 import RazoryyLogo from "../../../assets/logo.svg";
+import { useRegion } from "../../../hooks/useRegion";
 
 const inputClass =
   "w-full px-3.5 py-2.5 bg-slate-950/80 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all disabled:opacity-50";
@@ -20,6 +21,7 @@ export default function CompleteProfile() {
   const navigate = useNavigate();
   const { showError, showSuccess } = useToast();
   const { detect, detecting, locationError } = useDetectLocation();
+  const { country: detectedCountry } = useRegion();
   const {
     step,
     formData,
@@ -165,6 +167,7 @@ export default function CompleteProfile() {
                 <MembershipPlanSelector
                   value={formData.membership}
                   onChange={handleChange}
+                  country={detectedCountry}
                 />
               </div>
 
@@ -174,6 +177,7 @@ export default function CompleteProfile() {
                 onDetect={() => handleDetectLocation(detect)}
                 detecting={detecting}
                 locationError={locationError}
+                suggestedCountry={detectedCountry}
               />
 
               <button
