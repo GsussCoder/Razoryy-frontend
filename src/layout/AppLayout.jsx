@@ -112,7 +112,15 @@ export default function AppLayout({
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 lg:flex-row">
       {/* Header móvil */}
-      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-slate-800 bg-slate-900 px-4 lg:hidden">
+      <header
+        className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-slate-800 bg-slate-900 px-4 lg:hidden"
+        onClick={(e) => {
+          // Si el drawer está abierto y el click no fue en el botón hamburguesa, cerramos.
+          if (sidebarOpen && !e.target.closest("button")) {
+            setSidebarOpen(false);
+          }
+        }}
+      >
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           aria-label={sidebarOpen ? "Cerrar menú" : "Abrir menú"}
@@ -148,12 +156,12 @@ export default function AppLayout({
 
       {/* Sidebar desktop + drawer móvil */}
       <aside
-        className={`fixed bottom-0 left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-slate-800 bg-linear-to-b from-slate-900 to-slate-950 transition-transform duration-200 ease-in-out lg:sticky lg:translate-x-0 ${
+        className={`fixed bottom-0 left-0 top-14 z-40 flex h-[calc(100dvh-3.5rem)] w-64 flex-col border-r border-slate-800 bg-linear-to-b from-slate-900 to-slate-950 transition-transform duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         {/* Cabecera desktop */}
-        <div className="hidden items-center gap-3 border-b border-slate-800 p-4 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 border-b border-slate-800 p-4 lg:flex">
           {branding.logo ? (
             <img
               src={branding.logo}
@@ -179,7 +187,7 @@ export default function AppLayout({
         </div>
 
         {/* Info usuario en drawer móvil */}
-        <div className="border-b border-slate-800 bg-slate-950/40 px-4 py-3 lg:hidden">
+        <div className="shrink-0 border-b border-slate-800 bg-slate-950/40 px-4 py-3 lg:hidden">
           <p className="truncate text-sm font-medium text-white">
             {user?.name}
           </p>
@@ -209,7 +217,7 @@ export default function AppLayout({
         </nav>
 
         {/* Footer: bottom nav + logout */}
-        <div className="space-y-1 border-t border-slate-800 bg-slate-950/60 p-3">
+        <div className="shrink-0 space-y-1 border-t border-slate-800 bg-slate-950/60 p-3">
           {bottomNavItems.map(renderNavLink)}
           <button
             onClick={handleLogout}
