@@ -224,7 +224,7 @@ export default function ServiceFormModal({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="service-price" className={labelClass}>
-              Precio (COP)
+              Precio
             </label>
             <div className="relative">
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
@@ -237,7 +237,6 @@ export default function ServiceFormModal({
                 value={formData.price}
                 onChange={handleChange}
                 min="0"
-                step="100"
                 placeholder="15000"
                 className={`${inputClass} pl-8 tabular-nums`}
                 required

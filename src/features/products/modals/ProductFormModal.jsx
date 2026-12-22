@@ -107,7 +107,7 @@ export default function ProductFormModal({
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-300">
-            Precio (COP)
+            Precio
           </label>
           <input
             type="number"
@@ -117,7 +117,6 @@ export default function ProductFormModal({
             onChange={handleChange}
             required
             min="0"
-            step="100"
             className="w-full rounded-xl border border-white/10 bg-slate-800/80 px-3.5 py-2.5 text-sm tabular-nums text-white placeholder-slate-500 outline-none transition-colors focus:border-white/30"
           />
           <p className="mt-1.5 text-xs text-slate-500">
