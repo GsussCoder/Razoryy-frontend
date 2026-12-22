@@ -211,6 +211,29 @@ export const NAVIGATION_BY_ROLE = {
             icon: CalendarDays,
             feature: FEATURES.NAV_APPOINTMENTS,
           },
+          {
+            to: "/appointments",
+            label: "Gestión de citas",
+            icon: CalendarSearch,
+            feature: FEATURES.NAV_APPOINTMENTS,
+          },
+        ],
+      },
+      {
+        title: "Mi historial",
+        items: [
+          {
+            to: "/services",
+            label: "Catálogo de servicios",
+            icon: ScissorsIcon,
+            feature: FEATURES.NAV_SERVICES,
+          },
+          {
+            to: "/products",
+            label: "Catálogo de productos",
+            icon: Package,
+            feature: FEATURES.NAV_PRODUCTS,
+          },
         ],
       },
       {
