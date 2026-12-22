@@ -9,9 +9,11 @@ const payload = (data) => ({
   duration: data.duration,
 });
 
+const BASE_URL = "/api/v1/service-offerings";
+
 export const servicesApi = {
-  getAll: async () => (await apiClient.get("/api/barberServices")).map(normalize),
-  create: (data) => apiClient.post("/api/barberServices", payload(data)),
-  update: (id, data) => apiClient.patch(`/api/barberServices/${id}`, payload(data)),
-  delete: (id) => apiClient.delete(`/api/barberServices/${id}`),
+  getAll: async () => (await apiClient.get(`${BASE_URL}`)).map(normalize),
+  create: (data) => apiClient.post(`${BASE_URL}`, payload(data)),
+  update: (id, data) => apiClient.patch(`${BASE_URL}/${id}`, payload(data)),
+  toggleActive: (id) => apiClient.patch(`${BASE_URL}/${id}/handle-active`),
 };

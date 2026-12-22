@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   Plus,
   Pencil,
-  Trash2,
+  Loader2,
   RefreshCw,
   Scissors,
   Clock3,
@@ -20,7 +20,6 @@ import DataTable from "../../../shared/components/ui/DataTable";
 import PageHeader from "../../../shared/components/ui/PageHeader";
 import PrimaryButton from "../../../shared/components/ui/PrimaryButton";
 import ServiceFormModal from "../modals/ServiceFormModal";
-import ConfirmDeleteModal from "../../../shared/components/modals/ConfirmDeleteModal";
 import SummaryCard from "../../../shared/components/ui/SummaryCard";
 import { formatCurrency } from "../../../lib/format";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -29,18 +28,18 @@ export default function ServicesPage() {
   const { can } = usePermissions();
   const { user } = useAuth();
   const { branding } = useBranding();
-  const { data = [], isLoading, refetch, deleteService } = useServices();
+  const { data = [], togglingId, isLoading, refetch, toggleService } = useServices();
 
   const [showFormModal, setShowFormModal] = useState(false);
   const [serviceToEdit, setServiceToEdit] = useState(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [serviceToDelete, setServiceToDelete] = useState(null);
 
   const isMobile = useBreakpoint();
   const canManage = can(FEATURES.MANAGE_SERVICES);
   const primaryColor = branding?.primaryColor || "#4f46e5";
 
-  usePageTour("services", () => createServicesTour({ isMobile, canManage, role: user?.role, }));
+  usePageTour("services", () =>
+    createServicesTour({ isMobile, canManage, role: user?.role }),
+  );
 
   const handleCreate = () => {
     setServiceToEdit(null);
@@ -50,17 +49,6 @@ export default function ServicesPage() {
   const handleEdit = (service) => {
     setServiceToEdit(service);
     setShowFormModal(true);
-  };
-
-  const handleDelete = (service) => {
-    setServiceToDelete(service);
-    setShowDeleteModal(true);
-  };
-
-  const confirmDelete = async () => {
-    if (!serviceToDelete) return;
-    await deleteService(serviceToDelete.id);
-    setServiceToDelete(null);
   };
 
   const handleCloseFormModal = () => {
@@ -151,6 +139,38 @@ export default function ServicesPage() {
         </span>
       ),
     },
+    {
+      header: "Estado",
+      accessor: "isActive",
+      render: (value, row) => {
+        const isToggling = togglingId === row.id;
+
+        return (
+          <button
+            type="button"
+            disabled={!canManage || isToggling}
+            onClick={() => toggleService(row.id)}
+            title={value ? "Clic para desactivar" : "Clic para activar"}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
+              value
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+            } ${
+              !canManage || isToggling
+                ? "cursor-not-allowed opacity-50"
+                : "cursor-pointer hover:brightness-115"
+            }`}
+          >
+            {isToggling ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <span className={`h-1.5 w-1.5 rounded-full ${value ? "bg-emerald-400" : "bg-rose-400"}`} />
+            )}
+            {isToggling ? "Actualizando..." : value ? "Activo" : "Inactivo"}
+          </button>
+        );
+      },
+    },
     ...(canManage
       ? [
           {
@@ -166,16 +186,6 @@ export default function ServicesPage() {
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Editar
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDelete(row)}
-                  title="Eliminar servicio"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Borrar
                 </button>
               </div>
             ),
@@ -265,16 +275,6 @@ export default function ServicesPage() {
         onClose={handleCloseFormModal}
         onSuccess={refetch}
         serviceToEdit={serviceToEdit}
-      />
-
-      <ConfirmDeleteModal
-        isOpen={showDeleteModal}
-        onClose={() => {
-          setShowDeleteModal(false);
-          setServiceToDelete(null);
-        }}
-        onConfirm={confirmDelete}
-        itemName={serviceToDelete?.nameService}
       />
     </div>
   );

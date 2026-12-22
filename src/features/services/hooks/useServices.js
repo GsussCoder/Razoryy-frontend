@@ -5,6 +5,7 @@ import { servicesApi } from "../services/servicesApi";
 export function useServices() {
   const { showSuccess, showError } = useToast();
   const [data, setData] = useState([]);
+  const [togglingId, setTogglingId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,16 +52,18 @@ export function useServices() {
     }
   };
 
-  const deleteService = async (id) => {
+  const toggleService = async (id) => {
+    setTogglingId(id);
     try {
-      await servicesApi.delete(id);
-      showSuccess("Servicio eliminado exitosamente");
+      await servicesApi.toggleActive(id);
       await refetch();
+      showSuccess("Estado del servicio actualizado");
     } catch (err) {
-      showError(err.message || "Error al eliminar servicio");
-      throw err;
+      showError(err.message || "Error al cambiar el estado");
+    } finally {
+      setTogglingId(null);
     }
   };
 
-  return { refetch, data, isLoading, error, createService, updateService, deleteService };
+  return { refetch, data, togglingId, isLoading, error, createService, updateService, toggleService };
 }
